@@ -1,0 +1,221 @@
+{
+    "bingo": "12/04/2025, 22:59:00",
+    "classics": "12/04/2025, 22:57:42",
+    "fantasy": "12/04/2025, 22:58:44",
+    "horror": "",
+    "litfic": "12/04/2025, 22:58:02",
+    "mystery": "12/04/2025, 22:57:06",
+    "non-fic": "",
+    "retelling": "",
+    "romance": "",
+    "sci-fi": "",
+    "smut": "12/04/2025, 22:57:19",
+    "bingo_card": [
+        [
+            false,
+            false,
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false,
+            false,
+            false
+        ]
+    ],
+    "classics_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "fantasy_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "horror_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "litfic_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "mystery_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "non-fic_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "retelling_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "romance_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "sci-fi_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "smut_card": [
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
+            false
+        ]
+    ],
+    "book_list": []
+}
