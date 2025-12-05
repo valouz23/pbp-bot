@@ -4,6 +4,7 @@ import datetime
 import json
 import os
 import emoji
+import time
 from discord.ext import commands
 
 intents = discord.Intents.default()
@@ -21,7 +22,7 @@ basic_user_data = {
   "romance": "",
   "sci-fi": "",
   "smut": "",
-  "bingo_card": [
+  "main_card": [
     [False, False, False, False, False],
     [False, False, False, False, False],
     [False, False, False, False, False],
@@ -94,9 +95,153 @@ genre_emojis = {
   "sci_fi": "\N{Alien Monster}",
   "smut": "\N{Peach}"
 }
+next_emoji = "▶️"
+prev_emoji = "◀️"
+check_emoji = "✅"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.abspath(os.path.join(BASE_DIR, 'data'))
+
+list_card_prompts = {
+  "main": [
+    "Rate a book 5 stars",
+    "From J&Ls favourites shelves",
+    "Special event badge",
+    "From a list someone else made",
+    "read in the place it was inspired by",
+    "Be the first to post in a forum",
+    "Champion in Side Quest",
+    "Read in a cool location",
+    "New Main Quest Badge",
+    "Published before 2000",
+    "Someone else's 'My Taste'",
+    "PB Readalong book",
+    "Complete your reading goal",
+    "Level up",
+    "Buddy read",
+    "Completionist in Side Quest",
+    "Bingo in a Mini Board",
+    "Long-term TBR book",
+    "Complete a Mini Board",
+    "Gold in Main Quest",
+    "Based on a 1 star review",
+    "All Special Event badges",
+    "Released in 2026",
+    "With food, then make that food",
+    "From a Quest you're not in"
+  ],
+  "classics": [
+    "More than 400 pages",
+    "Mythological",
+    "Latin American Author",
+    "One you had to read in school",
+    "Gothic",
+    "Less than 200 pages",
+    "Debated Author",
+    "British Author",
+    "Russian"
+  ],
+  "fantasy": [
+    "Extreme Weather",
+    "Found Family",
+    "Death Personified",
+    "Immortality as a theme",
+    "The one you're scared of!",
+    "Magical Books",
+    "Magic with Colour",
+    "A different world",
+    "Animal Companion"
+  ],
+  "horror": [
+    "Cosmic",
+    "Mermaids After Dark",
+    "Cannibalism",
+    "Queer",
+    "Haunted House",
+    "Botanical",
+    "Horrors From Beyond",
+    "Witches",
+    "Folk"
+  ],
+  "litfic": [
+    "Dysfunctional Family",
+    "Prominently Featured City",
+    "Motherhood",
+    "Japanes Fiction",
+    "Pretty Cover",
+    "Romance Subplot",
+    "Power of Friendship",
+    "Coming of Age",
+    "Unlikeable MC"
+  ],
+  "mystery": [
+    "Arsehole Victim",
+    "You solved the mystery before the end",
+    "Forest Setting",
+    "Paranormal",
+    "Incompetent Police",
+    "Red Herring",
+    "Know the killer from the start",
+    "Famous Detective",
+    "Nordic Countries"
+  ],
+  "non-fic": [
+    "Animals",
+    "The story of [niche object]",
+    "Nature",
+    "Self-Development",
+    "Memoir",
+    "History",
+    "Social Movement",
+    "Science",
+    "True Crime"
+  ],
+  "retellings": [
+    "Frankenstein",
+    "Greek Myth",
+    "Snow White",
+    "Shakespeare",
+    "Favourite Childhood Fairytale",
+    "Beauty and the Beast",
+    "Little Mermaid",
+    "Cinderella",
+    "Grimm Brothers"
+  ],
+  "romance": [
+    "Forbidden Love",
+    "Billionaire",
+    "Plus-sized MC",
+    "Ennemise to Lovers",
+    "Fake Dating",
+    "Small Town",
+    "Poly/Why Choose",
+    "Queer Leads",
+    "Age Gap"
+  ],
+  "sci-fi": [
+    "Clones",
+    "Mega structures",
+    "Video Games",
+    "Robot Character",
+    "Aliens",
+    "Time Travel",
+    "Alternate History",
+    "Dystopian",
+    "Simulation"
+  ],
+  "smut": [
+    "Omegaverse",
+    "Creature",
+    "Shifter x Human",
+    "BDSM",
+    "Humanoid Monster",
+    "Inanimate Objects",
+    "Fictional Adult-Content Stars",
+    "Threesome",
+    "Taboo Topic"
+  ]
+}
+
 
 def load_data(file_name: str):
   file_path = os.path.join(DATA_DIR, file_name)
@@ -112,7 +257,7 @@ def save_data(file_name: str, data):
   with open(file_path, 'w') as f:
     json.dump(data, f, indent=4)
 
-async def saves_bingo(ctx, data, bingo_type, file_name):
+async def save_bingo(ctx, data, bingo_type, file_name):
   now = datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
   if bingo_type == "bingo":
     name = "bingo"
@@ -125,6 +270,35 @@ async def saves_bingo(ctx, data, bingo_type, file_name):
     data[bingo_type] = now
     save_data(file_name, data)
     await ctx.send(f"Congrats on your {name} !")
+
+async def save_book(ctx, data, title, file_name):
+  data["book_list"].append(title)
+  save_data(file_name, data)
+  await ctx.send(f"Congrats on finishing {title} !")
+
+async def ask_bingo_prompt(ctx, user_data, old_message, page_nb, genre, modulo, nb_total_pages):
+  prompt_list = list_card_prompts[genre]
+
+  message_content = "Yay ! Which prompt did you complete ? React to the displayed prompt to validate it :\n\n"
+  message_content += prompt_list[page_nb - 1]
+  if user_data[genre + "_card"][(page_nb-1)//modulo][(page_nb-1)%modulo]:
+    message_content += " " + check_emoji
+  message_content += "\n\npage "
+  if page_nb == 0:
+    message_content += f"{nb_total_pages}"
+  else:
+    message_content += f"{page_nb}"
+  message_content += f"/{nb_total_pages}"
+
+  if old_message == "":
+    message = await ctx.send(message_content)
+    await message.add_reaction(prev_emoji)
+    await message.add_reaction(next_emoji)
+  else:
+    message = await old_message.edit(content=message_content)
+    await message.remove_reaction(next_emoji, ctx.author)
+    await message.remove_reaction(prev_emoji, ctx.author)
+  return message
 
 @bot.event
 async def on_ready():
@@ -153,9 +327,9 @@ async def bingo(ctx):
   author = ctx.author.name
   file_name = author + ".json"
   author_data = load_data(file_name)
-  await saves_bingo(ctx, author_data, "bingo", file_name)
+  await save_bingo(ctx, author_data, "bingo", file_name)
 
-@bot.command(help="Declare you've made a bingo in a genre bingo card")
+@bot.command(help="Declare you've made a bingo in a genre bingo card (you can specify the genre directly after the command like this : !genrebingo classics)")
 async def genrebingo(ctx, genre=""):
   author = ctx.author.name
   file_name = author + ".json"
@@ -179,11 +353,75 @@ async def genrebingo(ctx, genre=""):
         genre = key
 
     if genre != "":
-      await saves_bingo(ctx, author_data, genre, file_name)
+      await save_bingo(ctx, author_data, genre, file_name)
     else:
       await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
   else:
-    await saves_bingo(ctx, author_data, genre, file_name)
+    await save_bingo(ctx, author_data, genre, file_name)
+
+@bot.command(help="Check a bingo box")
+async def checkbox(ctx, bingo_type=""):
+  author = ctx.author.name
+  file_name = author + ".json"
+  author_data = load_data(file_name)
+  timeout = time.time() + 60*2 # 2 minutes from now
+  stay = True
+  if bingo_type == "main":
+    modulo = 5
+    nb_total_prompts = 25
+  else:
+    if bingo_type in genre_list:
+      modulo = 3
+      nb_total_prompts = 9
+    else:
+      await ctx.send(f"Okay, I haven't built that part yet sorry :/")
+  if (bingo_type == "main") or (bingo_type in genre_list):
+    current_prompt = 1
+    pick_prompt_message = ""
+    while stay and (time.time() < timeout):
+      pick_prompt_message = await ask_bingo_prompt(
+        ctx,
+        author_data,
+        pick_prompt_message,
+        current_prompt,
+        bingo_type,
+        modulo,
+        nb_total_prompts
+      )
+
+      def check(reaction, user):
+        return user == ctx.author
+      reaction = await bot.wait_for("reaction_add", check=check)
+      emoji_reaction = str(reaction[0])
+
+      if emoji_reaction == next_emoji:
+        current_prompt +=1
+        current_prompt = current_prompt%nb_total_prompts
+      else:
+        if emoji_reaction == prev_emoji:
+          current_prompt -=1
+          current_prompt = current_prompt%nb_total_prompts
+        else:
+          author_data[bingo_type + "_card"][(current_prompt-1)//modulo][(current_prompt-1)%modulo] = True
+          save_data(file_name, author_data)
+          await ctx.send(f"Congrats on validating *{list_card_prompts[bingo_type][current_prompt - 1]}* prompt !")
+          stay = False
+  else:
+    await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+
+# @bot.command(help="Say you've finished a book")
+# async def read(ctx, *args):
+#   title = ' '.join(args)
+#   author = ctx.author.name
+#   file_name = author + ".json"
+#   author_data = load_data(file_name)
+#   if author_data == {}:
+#     save_book(ctx, basic_user_data, title, file_name)
+#   else:
+#     save_book(ctx, author_data, title, file_name)
+
+# @bot.command(help="Get books you have read")
+# async def books(ctx, user=""):
 
 
 
