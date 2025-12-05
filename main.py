@@ -98,6 +98,7 @@ genre_emojis = {
 next_emoji = "▶️"
 prev_emoji = "◀️"
 check_emoji = "✅"
+datetime_format = "%m/%d/%Y, %H:%M:%S"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.abspath(os.path.join(BASE_DIR, 'data'))
@@ -258,7 +259,7 @@ def save_data(file_name: str, data):
     json.dump(data, f, indent=4)
 
 async def save_bingo(ctx, data, bingo_type, file_name):
-  now = datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
+  now = datetime.datetime.now().strftime(datetime_format)
   if bingo_type == "bingo":
     name = "bingo"
   else:
@@ -409,19 +410,56 @@ async def checkbox(ctx, bingo_type=""):
   else:
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
 
-# @bot.command(help="Say you've finished a book")
-# async def read(ctx, *args):
-#   title = ' '.join(args)
-#   author = ctx.author.name
-#   file_name = author + ".json"
-#   author_data = load_data(file_name)
-#   if author_data == {}:
-#     save_book(ctx, basic_user_data, title, file_name)
-#   else:
-#     save_book(ctx, author_data, title, file_name)
+@bot.command(help="Get infos (related to bingo only) on a user")
+async def infos(ctx, user: discord.Member=None):
+  if user == None:
+    user = ctx.author.name
+  user_name = str(user)
+  file_name = user_name + ".json"
+  author_data = load_data(file_name)
+  if author_data == {}:
+    await ctx.send(f"It seems this person either isn't on the server, or have not participated in the bingo yet.")
+  else:
+    response_message = f"Here is the bingo related info for the user {user} :\n"
+    response_message += f"Bingo"
+    if author_data["bingo"] != "":
+      response_message += f" {check_emoji}"
+    for genre in genre_list:
+      response_message += f"\nBingo in {genre}"
+      if author_data[genre] != "":
+        response_message += f" {check_emoji}"
+    response_message += f"\nHere is the list of books they've read this year :\n"
+    for book in author_data["book_list"]:
+      response_message += f"- {book}\n"
+    
+    await ctx.send(response_message)
 
-# @bot.command(help="Get books you have read")
-# async def books(ctx, user=""):
+
+@bot.command(help="Say you've finished a book")
+async def read(ctx, *args):
+  title = ' '.join(args)
+  author = ctx.author.name
+  file_name = author + ".json"
+  author_data = load_data(file_name)
+  if author_data == {}:
+    author_data = basic_user_data
+  await save_book(ctx, author_data, title, file_name)
+
+@bot.command(help="Get books you have read")
+async def books(ctx, user: discord.Member=None):
+  if user == None:
+    user = ctx.author.name
+  user_name = str(user)
+  file_name = user_name + ".json"
+  author_data = load_data(file_name)
+  if author_data == {}:
+    await ctx.send(f"It seems this person either isn't on the server, or have not participated in the bingo yet.")
+  else:
+    response_message = f"\nHere is the list of books {user} has read this year :\n"
+    for book in author_data["book_list"]:
+      response_message += f"- {book}\n"
+    
+    await ctx.send(response_message)
 
 
 
