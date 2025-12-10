@@ -92,7 +92,7 @@ genre_emojis = {
   "non_fic": "\N{Rocket}",
   "retelling": "\N{Fairy}",
   "romance": "\N{Anatomical Heart}",
-  "sci_fi": "\N{Alien Monster}",
+  "sci-fi": "\N{Alien Monster}",
   "smut": "\N{Peach}"
 }
 next_emoji = "▶️"
@@ -272,6 +272,17 @@ async def save_bingo(ctx, data, bingo_type, file_name):
     save_data(file_name, data)
     await ctx.send(f"Congrats on your {name} !")
 
+async def cancel_bingo(ctx, data, bingo_type, file_name):
+  if bingo_type == "bingo":
+    name = "bingo"
+  else:
+    name = bingo_type + " bingo"
+  if data == {}:
+    data = basic_user_data
+  data[bingo_type] = ""
+  save_data(file_name, data)
+  await ctx.send(f"Your {name} has been successfully canceled")
+
 async def save_book(ctx, data, title, file_name):
   data["book_list"].append(title)
   save_data(file_name, data)
@@ -301,6 +312,26 @@ async def ask_bingo_prompt(ctx, user_data, old_message, page_nb, genre, modulo, 
     await message.remove_reaction(prev_emoji, ctx.author)
   return message
 
+async def ask_genre(ctx):
+  genre = ""
+  pick_genre_message_content = "What genre did you get bingo on ? React to this message to tell me :\n"
+  for key in genre_emojis:
+    pick_genre_message_content += genre_emojis[key] + " : " + key + "\n"
+  pick_genre_message = await ctx.send(pick_genre_message_content)
+  for key in genre_emojis:
+    await pick_genre_message.add_reaction(genre_emojis[key])
+
+  def check(reaction, user):
+    return user == ctx.author
+  reaction = await bot.wait_for("reaction_add", check=check)
+  emoji_reaction = reaction[0]
+
+  for key in genre_emojis:
+    if genre_emojis[key] == str(emoji_reaction):
+      genre = key
+  
+  return genre
+
 @bot.event
 async def on_ready():
   print("Bot is online")
@@ -325,10 +356,15 @@ async def hello(ctx):
 
 @bot.command(help="Declare you've made a bingo in the main bingo card")
 async def bingo(ctx):
-  author = ctx.author.name
-  file_name = author + ".json"
+  file_name = ctx.author.name + ".json"
   author_data = load_data(file_name)
   await save_bingo(ctx, author_data, "bingo", file_name)
+
+@bot.command(help="Cancel the bingo you've declared")
+async def cancelbingo(ctx):
+  file_name = ctx.author.name + ".json"
+  author_data = load_data(file_name)
+  await cancel_bingo(ctx, author_data, "bingo", file_name)
 
 @bot.command(help="Declare you've made a bingo in a genre bingo card (you can specify the genre directly after the command like this : !genrebingo classics)")
 async def genrebingo(ctx, genre=""):
@@ -336,34 +372,27 @@ async def genrebingo(ctx, genre=""):
   file_name = author + ".json"
   author_data = load_data(file_name)
   if genre not in genre_list:
-    genre = ""
-    pick_genre_message_content = "What genre did you get bingo on ? React to this message to tell me :\n"
-    for key in genre_emojis:
-      pick_genre_message_content += genre_emojis[key] + " : " + key + "\n"
-    pick_genre_message = await ctx.send(pick_genre_message_content)
-    for key in genre_emojis:
-      await pick_genre_message.add_reaction(genre_emojis[key])
-
-    def check(reaction, user):
-      return user == ctx.author
-    reaction = await bot.wait_for("reaction_add", check=check)
-    emoji_reaction = reaction[0]
-
-    for key in genre_emojis:
-      if genre_emojis[key] == str(emoji_reaction):
-        genre = key
-
-    if genre != "":
-      await save_bingo(ctx, author_data, genre, file_name)
-    else:
+    genre = await ask_genre(ctx)
+  if genre == "":
       await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
   else:
     await save_bingo(ctx, author_data, genre, file_name)
 
-@bot.command(help="Check a bingo box")
-async def checkbox(ctx, bingo_type=""):
+@bot.command(help="Cancel the genre bingo you've declared")
+async def cancelgenrebingo(ctx, genre=""):
   author = ctx.author.name
   file_name = author + ".json"
+  author_data = load_data(file_name)
+  if genre not in genre_list:
+    genre = await ask_genre(ctx)
+  if genre == "":
+      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+  else:
+    await cancel_bingo(ctx, author_data, genre, file_name)
+
+@bot.command(help="Check a bingo box")
+async def checkbox(ctx, bingo_type=""):
+  file_name = ctx.author.name + ".json"
   author_data = load_data(file_name)
   timeout = time.time() + 60*2 # 2 minutes from now
   stay = True
@@ -376,19 +405,12 @@ async def checkbox(ctx, bingo_type=""):
       nb_total_prompts = 9
     else:
       await ctx.send(f"Okay, I haven't built that part yet sorry :/")
+      return
   if (bingo_type == "main") or (bingo_type in genre_list):
     current_prompt = 1
     pick_prompt_message = ""
     while stay and (time.time() < timeout):
-      pick_prompt_message = await ask_bingo_prompt(
-        ctx,
-        author_data,
-        pick_prompt_message,
-        current_prompt,
-        bingo_type,
-        modulo,
-        nb_total_prompts
-      )
+      pick_prompt_message = await ask_bingo_prompt(ctx, author_data, pick_prompt_message, current_prompt, bingo_type, modulo, nb_total_prompts)
 
       def check(reaction, user):
         return user == ctx.author
@@ -409,6 +431,7 @@ async def checkbox(ctx, bingo_type=""):
           stay = False
   else:
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+
 
 @bot.command(help="Get infos (related to bingo only) on a user")
 async def infos(ctx, user: discord.Member=None):

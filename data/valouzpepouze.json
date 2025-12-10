@@ -1,20 +1,20 @@
 {
-    "bingo": "12/04/2025, 22:59:00",
-    "classics": "12/04/2025, 22:57:42",
-    "fantasy": "12/04/2025, 22:58:44",
+    "bingo": "",
+    "classics": "",
+    "fantasy": "",
     "horror": "",
-    "litfic": "12/04/2025, 22:58:02",
-    "mystery": "12/04/2025, 22:57:06",
+    "litfic": "",
+    "mystery": "",
     "non-fic": "",
     "retelling": "",
     "romance": "",
     "sci-fi": "",
-    "smut": "12/04/2025, 22:57:19",
+    "smut": "12/05/2025, 18:14:54",
     "main_card": [
         [
             false,
-            true,
-            true,
+            false,
+            false,
             false,
             false
         ],
@@ -49,18 +49,18 @@
     ],
     "classics_card": [
         [
-            true,
-            true,
-            false
-        ],
-        [
-            true,
-            true,
+            false,
+            false,
             false
         ],
         [
             false,
-            true,
+            false,
+            false
+        ],
+        [
+            false,
+            false,
             false
         ]
     ],
@@ -217,7 +217,5 @@
             false
         ]
     ],
-    "book_list": [
-        "la vie en rose"
-    ]
+    "book_list": []
 }
