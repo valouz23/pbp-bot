@@ -10,6 +10,7 @@ from discord.ext import commands
 intents = discord.Intents.default()
 intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
+
 basic_user_data = {
   "bingo": "",
   "classics": "",
@@ -81,28 +82,8 @@ basic_user_data = {
   ],
   "book_list": []
 }
+
 genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
-
-genre_emojis = {
-  "classics": "\N{Classical Building}",
-  "fantasy": "\N{Crystal Ball}",
-  "horror": "\N{Ghost}",
-  "litfic": "\N{Fire}",
-  "mystery": "\N{Bust in Silhouette}",
-  "non_fic": "\N{Rocket}",
-  "retelling": "\N{Fairy}",
-  "romance": "\N{Anatomical Heart}",
-  "sci-fi": "\N{Alien Monster}",
-  "smut": "\N{Peach}"
-}
-next_emoji = "▶️"
-prev_emoji = "◀️"
-check_emoji = "✅"
-datetime_format = "%m/%d/%Y, %H:%M:%S"
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.abspath(os.path.join(BASE_DIR, 'data'))
-
 list_card_prompts = {
   "main": [
     "Rate a book 5 stars",
@@ -243,6 +224,25 @@ list_card_prompts = {
   ]
 }
 
+genre_emojis = {
+  "classics": "\N{Classical Building}",
+  "fantasy": "\N{Crystal Ball}",
+  "horror": "\N{Ghost}",
+  "litfic": "\N{Fire}",
+  "mystery": "\N{Bust in Silhouette}",
+  "non_fic": "\N{Rocket}",
+  "retelling": "\N{Fairy}",
+  "romance": "\N{Anatomical Heart}",
+  "sci-fi": "\N{Alien Monster}",
+  "smut": "\N{Peach}"
+}
+next_emoji = "▶️"
+prev_emoji = "◀️"
+check_emoji = "✅"
+datetime_format = "%m/%d/%Y, %H:%M:%S"
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.abspath(os.path.join(BASE_DIR, 'data'))
 
 def load_data(file_name: str):
   file_path = os.path.join(DATA_DIR, file_name)
