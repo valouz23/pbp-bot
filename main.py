@@ -239,6 +239,8 @@ genre_emojis = {
 next_emoji = "▶️"
 prev_emoji = "◀️"
 check_emoji = "✅"
+thumbs_up_emoji = "👍"
+thumbs_down_emoji = "👎"
 datetime_format = "%m/%d/%Y, %H:%M:%S"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -267,7 +269,8 @@ async def save_bingo(ctx, data, bingo_type, file_name):
   if data != {} and data[bingo_type] != "":
     await ctx.send(f"It seems you already had {name}")
   else :
-    data = basic_user_data
+    if data == {}:
+      data = basic_user_data
     data[bingo_type] = now
     save_data(file_name, data)
     await ctx.send(f"Congrats on your {name} !")
@@ -288,10 +291,10 @@ async def save_book(ctx, data, title, file_name):
   save_data(file_name, data)
   await ctx.send(f"Congrats on finishing {title} !")
 
-async def ask_bingo_prompt(ctx, user_data, old_message, page_nb, genre, modulo, nb_total_pages):
+async def ask_bingo_prompt(ctx, user_data, old_message, page_nb, genre, modulo, nb_total_pages, message_content_base):
   prompt_list = list_card_prompts[genre]
 
-  message_content = "Yay ! Which prompt did you complete ? React to the displayed prompt to validate it :\n\n"
+  message_content = message_content_base
   message_content += prompt_list[page_nb - 1]
   if user_data[genre + "_card"][(page_nb-1)//modulo][(page_nb-1)%modulo]:
     message_content += " " + check_emoji
@@ -312,9 +315,9 @@ async def ask_bingo_prompt(ctx, user_data, old_message, page_nb, genre, modulo, 
     await message.remove_reaction(prev_emoji, ctx.author)
   return message
 
-async def ask_genre(ctx):
+async def ask_genre(ctx, message):
   genre = ""
-  pick_genre_message_content = "What genre did you get bingo on ? React to this message to tell me :\n"
+  pick_genre_message_content = message
   for key in genre_emojis:
     pick_genre_message_content += genre_emojis[key] + " : " + key + "\n"
   pick_genre_message = await ctx.send(pick_genre_message_content)
@@ -372,7 +375,7 @@ async def genrebingo(ctx, genre=""):
   file_name = author + ".json"
   author_data = load_data(file_name)
   if genre not in genre_list:
-    genre = await ask_genre(ctx)
+    genre = await ask_genre(ctx, "What genre did you get bingo on ? React to this message to tell me :\n")
   if genre == "":
       await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
   else:
@@ -384,7 +387,7 @@ async def cancelgenrebingo(ctx, genre=""):
   file_name = author + ".json"
   author_data = load_data(file_name)
   if genre not in genre_list:
-    genre = await ask_genre(ctx)
+    genre = await ask_genre(ctx, "What genre did you want to cancel your bingo on ? React to this message to tell me :\n")
   if genre == "":
       await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
   else:
@@ -396,6 +399,20 @@ async def checkbox(ctx, bingo_type=""):
   author_data = load_data(file_name)
   timeout = time.time() + 60*2 # 2 minutes from now
   stay = True
+  if (bingo_type != "main") and (bingo_type not in genre_list):
+    ask_main_or_genre_message = await ctx.send("Do you want to check a box on the main genre card ? Thumbs up for yes, thumbs down for no (meaning you want to check a genre card)")
+    await ask_main_or_genre_message.add_reaction(thumbs_up_emoji)
+    await ask_main_or_genre_message.add_reaction(thumbs_down_emoji)
+
+    def check(reaction, user):
+      return user == ctx.author
+    reaction = await bot.wait_for("reaction_add", check=check)
+    emoji_reaction = reaction[0]
+    is_main = (str(emoji_reaction) == thumbs_up_emoji)
+    if is_main:
+      bingo_type = "main"
+    else:
+      bingo_type = await ask_genre(ctx, "What genre did you want to check a box on ? React to this message to tell me :\n")
   if bingo_type == "main":
     modulo = 5
     nb_total_prompts = 25
@@ -403,14 +420,11 @@ async def checkbox(ctx, bingo_type=""):
     if bingo_type in genre_list:
       modulo = 3
       nb_total_prompts = 9
-    else:
-      await ctx.send(f"Okay, I haven't built that part yet sorry :/")
-      return
   if (bingo_type == "main") or (bingo_type in genre_list):
     current_prompt = 1
     pick_prompt_message = ""
     while stay and (time.time() < timeout):
-      pick_prompt_message = await ask_bingo_prompt(ctx, author_data, pick_prompt_message, current_prompt, bingo_type, modulo, nb_total_prompts)
+      pick_prompt_message = await ask_bingo_prompt(ctx, author_data, pick_prompt_message, current_prompt, bingo_type, modulo, nb_total_prompts, "Yay ! Which prompt did you complete ? React to the displayed prompt to validate it :\n\n")
 
       def check(reaction, user):
         return user == ctx.author
@@ -431,6 +445,60 @@ async def checkbox(ctx, bingo_type=""):
           stay = False
   else:
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+
+@bot.command(help="Uncheck a bingo box")
+async def uncheckbox(ctx, bingo_type=""):
+  file_name = ctx.author.name + ".json"
+  author_data = load_data(file_name)
+  timeout = time.time() + 60*2 # 2 minutes from now
+  stay = True
+  if (bingo_type != "main") and (bingo_type not in genre_list):
+    ask_main_or_genre_message = await ctx.send("Do you want to uncheck a box on the main genre card ? Thumbs up for yes, thumbs down for no (meaning you want to uncheck a genre card box)")
+    await ask_main_or_genre_message.add_reaction(thumbs_up_emoji)
+    await ask_main_or_genre_message.add_reaction(thumbs_down_emoji)
+
+    def check(reaction, user):
+      return user == ctx.author
+    reaction = await bot.wait_for("reaction_add", check=check)
+    emoji_reaction = reaction[0]
+    is_main = (str(emoji_reaction) == thumbs_up_emoji)
+    if is_main:
+      bingo_type = "main"
+    else:
+      bingo_type = await ask_genre(ctx, "What genre did you want to uncheck a box on ? React to this message to tell me :\n")
+  if bingo_type == "main":
+    modulo = 5
+    nb_total_prompts = 25
+  else:
+    if bingo_type in genre_list:
+      modulo = 3
+      nb_total_prompts = 9
+  if (bingo_type == "main") or (bingo_type in genre_list):
+    current_prompt = 1
+    pick_prompt_message = ""
+    while stay and (time.time() < timeout):
+      pick_prompt_message = await ask_bingo_prompt(ctx, author_data, pick_prompt_message, current_prompt, bingo_type, modulo, nb_total_prompts, "Yay ! Which prompt did you want to uncheck ? React to the displayed prompt to validate it :\n\n")
+
+      def check(reaction, user):
+        return user == ctx.author
+      reaction = await bot.wait_for("reaction_add", check=check)
+      emoji_reaction = str(reaction[0])
+
+      if emoji_reaction == next_emoji:
+        current_prompt +=1
+        current_prompt = current_prompt%nb_total_prompts
+      else:
+        if emoji_reaction == prev_emoji:
+          current_prompt -=1
+          current_prompt = current_prompt%nb_total_prompts
+        else:
+          author_data[bingo_type + "_card"][(current_prompt-1)//modulo][(current_prompt-1)%modulo] = False
+          save_data(file_name, author_data)
+          await ctx.send(f"Okay, I've removed the *{list_card_prompts[bingo_type][current_prompt - 1]}* prompt")
+          stay = False
+  else:
+    await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+
 
 
 @bot.command(help="Get infos (related to bingo only) on a user")
