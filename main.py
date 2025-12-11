@@ -7,13 +7,9 @@ import emoji
 import time
 from discord.ext import commands
 
-help_command = commands.HelpCommand(
-    no_category = 'Commands'
-)
-
 intents = discord.Intents.default()
 intents.message_content = True
-bot = commands.Bot(command_prefix="!", intents=intents, help_command = help_command)
+bot = commands.Bot(command_prefix="!", intents=intents)
 
 basic_user_data = {
   "bingo": "",
@@ -361,19 +357,19 @@ async def hello(ctx):
   except asyncio.TimeoutError:
     await ctx.send("You didn't respond in time")
 
-@bot.command(help="Declare you've made a bingo in the main bingo card", category="Bingo")
+@bot.command(help="Declare you've made a bingo in the main bingo card")
 async def bingo(ctx):
   file_name = ctx.author.name + ".json"
   author_data = load_data(file_name)
   await save_bingo(ctx, author_data, "bingo", file_name)
 
-@bot.command(help="Cancel the bingo you've declared")
+@bot.command(help="Cancel the bingo you've declared, shortcut $cb", aliases=["cb"])
 async def cancelbingo(ctx):
   file_name = ctx.author.name + ".json"
   author_data = load_data(file_name)
   await cancel_bingo(ctx, author_data, "bingo", file_name)
 
-@bot.command(help="Declare you've made a bingo in a genre bingo card (you can specify the genre directly after the command like this : !genrebingo classics)")
+@bot.command(help="Declare you've made a bingo in a genre bingo card, shortcut $gb", aliases=["gb"])
 async def genrebingo(ctx, genre=""):
   author = ctx.author.name
   file_name = author + ".json"
@@ -385,7 +381,7 @@ async def genrebingo(ctx, genre=""):
   else:
     await save_bingo(ctx, author_data, genre, file_name)
 
-@bot.command(help="Cancel the genre bingo you've declared")
+@bot.command(help="Cancel the genre bingo you've declared, shortcut $cgb", aliases=["cgb"])
 async def cancelgenrebingo(ctx, genre=""):
   author = ctx.author.name
   file_name = author + ".json"
@@ -397,7 +393,7 @@ async def cancelgenrebingo(ctx, genre=""):
   else:
     await cancel_bingo(ctx, author_data, genre, file_name)
 
-@bot.command(help="Check a bingo box")
+@bot.command(help="Check a bingo box, shortcut $c", aliases=["c"])
 async def checkbox(ctx, bingo_type=""):
   file_name = ctx.author.name + ".json"
   author_data = load_data(file_name)
@@ -450,7 +446,7 @@ async def checkbox(ctx, bingo_type=""):
   else:
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
 
-@bot.command(help="Uncheck a bingo box")
+@bot.command(help="Uncheck a bingo box, shortcut $u", aliases=["u"])
 async def uncheckbox(ctx, bingo_type=""):
   file_name = ctx.author.name + ".json"
   author_data = load_data(file_name)
@@ -504,7 +500,7 @@ async def uncheckbox(ctx, bingo_type=""):
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
 
 
-@bot.command(help="Get infos (related to bingo only) on a user")
+@bot.command(help="Get infos (related to bingo only) on a user, shortcut $i", aliases=["i"])
 async def infos(ctx, user: discord.Member=None):
   if user == None:
     user = ctx.author.name
@@ -602,7 +598,7 @@ async def read(ctx, *args):
     author_data = basic_user_data
   await save_book(ctx, author_data, title, file_name)
 
-@bot.command(help="Get books you have read")
+@bot.command(help="Get books you have read, shortcut $b", aliases=["b"])
 async def books(ctx, user: discord.Member=None):
   if user == None:
     user = ctx.author.name
@@ -619,7 +615,7 @@ async def books(ctx, user: discord.Member=None):
     await ctx.send(response_message)
 
 
-@bot.command(help="Get the rules of the 2026 bingo")
+@bot.command(help="Get the rules of the 2026 bingo, shortcut $r", aliases=["r"])
 async def rules(ctx):
   message = "This bingo challenge is meant to be played all through 2026.\n"
   message += "- There are multiple bingo cards that you can complete, available in the 'bingo-2026' channel, and there is a thread for each card. There is a main bingo card with 25 prompts that are general goals for the year, and 10 mini bingo cards that are genre specific.\n"
@@ -629,6 +625,23 @@ async def rules(ctx):
   message += "- Finally, there is this bot that has been created, to help you keep track of chere you're at in the bingo. It does not know much, but you can tell it about the boxes you've checked, and ask it about chere you're at on your bingo, and where other people are at too. If you don't know how to use it, just type '!help' in the channel, and it will tell you what it can do. If it's still unclear, or if it does not work correctly, you can always ask valouz, she's responsible for it.\n"
   message += "Hope this helped. Have a nice bingo !"
   await ctx.send(message)
+
+@bot.command(help="Get the list of achievements, shortcut $a", aliases=["a"])
+async def achievements(ctx):
+  message = "Here is the list of achievements you can get (note: I don't keep track of them at the moment) :\n"
+  message += "- First to get bingo on the main card\n"
+  message += "- First to get bingo on a genre card (one ‘prize’ per card)\n"
+  message += "- First to fully complete the main card\n"
+  message += "- First to fully complete a genre card (one ‘prize’ per card)\n"
+  message += "- Read the largest amount of unique (no one else participating read them this year) books\n"
+  message += "- Read the most 2026 releases (largest percentage)\n"
+  message += "- Naughtiest reader (largest percentage of smutty books)\n"
+  message += "- Read from every genre bingo card\n"
+  message += "- Get a bingo\n"
+  message += "- Complete the main bingo card fully\n"
+  message += "- For the most squares completed (over the main and genre cards) with one book"
+  await ctx.send(message)
+
 
 
 bot.run("MTQ0NTkxMjIxMTQ4OTk0Nzc4Mw.GchrPr.3XR_gFHDXN62pVk6uD7U7WopSAilIUneQPT0YY")
