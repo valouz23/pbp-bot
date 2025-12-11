@@ -443,19 +443,82 @@ async def infos(ctx, user: discord.Member=None):
   if author_data == {}:
     await ctx.send(f"It seems this person either isn't on the server, or have not participated in the bingo yet.")
   else:
-    response_message = f"Here is the bingo related info for the user {user} :\n"
-    response_message += f"Bingo"
-    if author_data["bingo"] != "":
-      response_message += f" {check_emoji}"
+    timeout = time.time() + 60*3 # 3 minutes from now
+    stay = True
+    current_page = 1
+    nb_total_pages = 12
+    page_message = ""
+    while stay and (time.time() < timeout):
+      page_message = await change_infos_page(ctx, author_data, page_message, current_page, nb_total_pages, user)
+
+      def check(reaction, user):
+        return user == ctx.author
+      reaction = await bot.wait_for("reaction_add", check=check)
+      emoji_reaction = str(reaction[0])
+
+      if emoji_reaction == next_emoji:
+        current_page +=1
+        current_page = current_page%nb_total_pages
+        stay
+      else:
+        if emoji_reaction == prev_emoji:
+          current_page -=1
+          current_page = current_page%nb_total_pages
+
+async def change_infos_page(ctx, user_data, old_message, page_nb, nb_total_pages, user_name):
+  if page_nb == 1:
+    message_content = f"Here is the bingo related info for the user {user_name} :\n"
+    message_content += f"Bingo"
+    if user_data["bingo"] != "":
+      message_content += f" {check_emoji}"
     for genre in genre_list:
-      response_message += f"\nBingo in {genre}"
-      if author_data[genre] != "":
-        response_message += f" {check_emoji}"
-    response_message += f"\nHere is the list of books they've read this year :\n"
-    for book in author_data["book_list"]:
-      response_message += f"- {book}\n"
-    
-    await ctx.send(response_message)
+      message_content += f"\nBingo in {genre}"
+      if user_data[genre] != "":
+        message_content += f" {check_emoji}"
+  
+  if page_nb == 2:
+    list_prompts = list_card_prompts["main"]
+    message_content = f"Here is the user's advancement on the main bingo card :"
+    for i in range(len(list_prompts)):
+      row = i//5
+      column = i%5
+      message_content += f"\n- {list_prompts[i]}"
+      if user_data["main_card"][row][column]:
+        message_content += f" {check_emoji}"
+  
+  if (page_nb > 2 and page_nb < 12):
+    genre_nb = page_nb - 3
+    genre = genre_list[genre_nb]
+    list_prompts = list_card_prompts[genre]
+    message_content = f"Here is the user's advancement on the {genre} {genre_emojis[genre]} bingo card :"
+    for i in range(len(list_prompts)):
+      row = i//3
+      column = i%3
+      message_content += f"\n- {list_prompts[i]}"
+      if user_data[genre + "_card"][row][column]:
+        message_content += f" {check_emoji}"
+
+  if page_nb == 0:
+    message_content = f"Here is the list of books the user has read this year :\n"
+    for book in user_data["book_list"]:
+      message_content += f"- {book}\n"
+  
+  message_content +=f"\n\n page"
+  if page_nb == 0:
+    message_content += f" {nb_total_pages}"
+  else:
+    message_content += f" {page_nb}"
+  message_content += f"/{nb_total_pages}"
+
+  if old_message == "":
+    message = await ctx.send(message_content)
+    await message.add_reaction(prev_emoji)
+    await message.add_reaction(next_emoji)
+  else:
+    message = await old_message.edit(content=message_content)
+    await message.remove_reaction(next_emoji, ctx.author)
+    await message.remove_reaction(prev_emoji, ctx.author)
+  return message
 
 
 @bot.command(help="Say you've finished a book")
