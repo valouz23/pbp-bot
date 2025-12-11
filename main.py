@@ -7,9 +7,13 @@ import emoji
 import time
 from discord.ext import commands
 
+help_command = commands.HelpCommand(
+    no_category = 'Commands'
+)
+
 intents = discord.Intents.default()
 intents.message_content = True
-bot = commands.Bot(command_prefix="!", intents=intents)
+bot = commands.Bot(command_prefix="!", intents=intents, help_command = help_command)
 
 basic_user_data = {
   "bingo": "",
@@ -339,7 +343,7 @@ async def ask_genre(ctx, message):
 async def on_ready():
   print("Bot is online")
 
-@bot.command()
+@bot.command(help="Say hello to bot")
 async def hello(ctx):
   await ctx.reply("Say hello")
 
@@ -357,7 +361,7 @@ async def hello(ctx):
   except asyncio.TimeoutError:
     await ctx.send("You didn't respond in time")
 
-@bot.command(help="Declare you've made a bingo in the main bingo card")
+@bot.command(help="Declare you've made a bingo in the main bingo card", category="Bingo")
 async def bingo(ctx):
   file_name = ctx.author.name + ".json"
   author_data = load_data(file_name)
@@ -500,7 +504,6 @@ async def uncheckbox(ctx, bingo_type=""):
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
 
 
-
 @bot.command(help="Get infos (related to bingo only) on a user")
 async def infos(ctx, user: discord.Member=None):
   if user == None:
@@ -615,6 +618,17 @@ async def books(ctx, user: discord.Member=None):
     
     await ctx.send(response_message)
 
+
+@bot.command(help="Get the rules of the 2026 bingo")
+async def rules(ctx):
+  message = "This bingo challenge is meant to be played all through 2026.\n"
+  message += "- There are multiple bingo cards that you can complete, available in the 'bingo-2026' channel, and there is a thread for each card. There is a main bingo card with 25 prompts that are general goals for the year, and 10 mini bingo cards that are genre specific.\n"
+  message += "- You can choose to do any of the cards, or not do any of course, you do you. Some of the prompts from the main card are related to the mini bingo cards though, so keep that in mind.\n"
+  message += "- You can use a book to check multiple boxes of course, and there is even a special prize for the user(s) who checks the most boxes (all cards mixed) with only one book.\n"
+  message += "- Speaking of special prizes, we have prepared a mini list of achievements you can try to get all through this bingo, the most obvious ones being, be the first to get a bingo, and be the first to complete a card fully.\n"
+  message += "- Finally, there is this bot that has been created, to help you keep track of chere you're at in the bingo. It does not know much, but you can tell it about the boxes you've checked, and ask it about chere you're at on your bingo, and where other people are at too. If you don't know how to use it, just type '!help' in the channel, and it will tell you what it can do. If it's still unclear, or if it does not work correctly, you can always ask valouz, she's responsible for it.\n"
+  message += "Hope this helped. Have a nice bingo !"
+  await ctx.send(message)
 
 
 bot.run("MTQ0NTkxMjIxMTQ4OTk0Nzc4Mw.GchrPr.3XR_gFHDXN62pVk6uD7U7WopSAilIUneQPT0YY")
