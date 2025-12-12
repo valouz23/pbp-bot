@@ -1,0 +1,117 @@
+import mysql.connector as SQLC
+from data.models.user import User
+from data.models.badge import Badge
+from data.models.genre import Genre
+from data.models.prompt import Prompt
+
+def get_names(list):
+  cleaned = []
+  for item in list:
+    cleaned.append(item[1])
+  return cleaned
+
+class DataHandler:
+  def __init__(self):
+    self.genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
+
+  def create_connection(self, db_name="pbp-bingo"):
+    return SQLC.connect(
+      host="localhost", 
+      user="root", 
+      passwd="MYSaygtdifil23**", 
+      database=db_name
+    )
+
+  def create_db(self):
+    Cursor = DataBase.cursor()
+    Cursor.execute("CREATE DATABASE pbp-bingo")
+    return Cursor
+  
+  def create_table(self, name, columns=[("name", "VARCHAR(255)")]):
+    db = self.create_connection()
+    cursor = db.cursor()
+    table_query = f"""CREATE TABLE {name} ("""
+    for item in columns:
+      table_query += f"""{item[0]} {item[1]}, """
+    table_query = table_query[:-2]
+    table_query += """);"""
+    cursor.execute(table_query)
+
+  def basic_select(self, properties, table):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"SELECT {properties} FROM {table};"
+    cursor.execute(query)
+    result = cursor.fetchall()
+    db.close()
+    return result
+
+  def where_select(self, properties, table, where_clause):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"SELECT {properties} FROM {table} WHERE {where_clause};"
+    cursor.execute(query)
+    result = cursor.fetchall()
+    db.close()
+    return result
+
+  def basic_insert(self, table, fields, values):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"INSERT INTO {table} {fields} VALUES {values};"
+    cursor.execute(query)
+    db.commit()
+    db.close()
+
+  def basic_delete(self, table, where_clause):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"DELETE FROM {table} WHERE {where_clause};"
+    cursor.execute(query)
+    db.commit()
+    db.close()
+
+  def get_user(self, name):
+    users = self.where_select("*", "user", f"name = '{name}'")
+    if len(users) == 0:
+      self.basic_insert("user", "(name)", f"('{name}')")
+      users = self.where_select("*", "user", f"name = '{name}'")
+    user_data = users[0]
+    user = User(user_data[0], user_data[1])
+    return user
+
+  def get_badge(self, name):
+    badges = self.where_select("*", "badge", f"name = '{name}'")
+    if len(badges) == 0:
+      self.basic_insert("badge", "(name)", f"('{name}')")
+      badges = self.where_select("*", "badge", f"name = '{name}'")
+    badge_data = badges[0]
+    badge = Badge(badge_data[0], badge_data[1])
+    return badge
+
+  def get_genre(self, name):
+    genres = self.where_select("*", "genre", f"name = '{name}'")
+    if len(genres) == 0:
+      self.basic_insert("genre", "(name)", f"('{name}')")
+      genres = self.where_select("*", "genre", f"name = '{name}'")
+    genre_data = genres[0]
+    genre = Genre(genre_data[0], genre_data[1])
+    return genre
+
+  def get_prompts(self, genre):
+    where_clause = f"genre_id = '{genre.id}'"
+    prompts_data = self.where_select("*", "prompt", where_clause)
+    prompts = []
+    for item in prompts_data:
+      prompt = Prompt(item[0],item[1],item[2],item[3])
+      prompts.append(prompt)
+    return prompts
+
+  def get_prompt(self, genre, rank):
+    where_clause = f"genre_id = '{genre.id}'"
+    prompts_data = self.where_select("*", "prompt", where_clause)
+    prompt = None
+    for item in prompts_data:
+      if item[2] == rank:
+        prompt = Prompt(item[0],item[1],item[2],item[3])
+    return prompt
