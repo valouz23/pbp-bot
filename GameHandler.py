@@ -238,6 +238,13 @@ class GameHandler:
     user = DH.get_user(username)
     books = DH.get_books(user)
     return books
+
+  def check_genre_emoji(self, emoji):
+    genre = ""
+    for key in genre_emojis:
+      if genre_emojis[key] == str(emoji):
+        genre = key
+    return genre
     
   async def import_books(self, username, pb_name):
     user = DH.get_user(username)
@@ -281,14 +288,7 @@ class GameHandler:
         genre = key
     
     return genre
-
-  def check_genre_emoji(self, emoji):
-    genre = ""
-    for key in genre_emojis:
-      if genre_emojis[key] == str(emoji):
-        genre = key
-    return genre
-    
+ 
   async def ask_main_or_genre(self, ctx, bot):
     message = await ctx.send("Soooooo we talking main card ? Thumbs up for main, Thumbs down for genre please")
     await message.add_reaction(thumbs_up_emoji)

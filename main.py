@@ -43,54 +43,6 @@ async def hello(ctx):
   except asyncio.TimeoutError:
     await ctx.send("You didn't respond in time")
 
-@bot.command(help="Declare you've made a bingo")
-async def bingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
-  if genre not in GH.genres:
-    genre = await GH.ask_genre(ctx, bot)
-  if genre == "":
-      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
-  else:
-    message = GH.save_bingo(ctx.author.name, genre)
-    await ctx.send(message)
-
-@bot.command(help="Cancel the bingo you've declared", aliases=["cb"])
-async def cancelbingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
-  if genre not in GH.genres:
-    genre = await GH.ask_genre(ctx, bot)
-  if genre == "":
-        await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
-  else:
-    message = GH.cancel_bingo(ctx.author.name, genre)
-    await ctx.send(message)
-
-@bot.command(help="Check a bingo box", aliases=["c"])
-async def checkbox(ctx, bingo_type=commands.parameter(default="", description="Specify the genre in which you want to check a box")):
-  if bingo_type not in GH.genres:
-    bingo_type = await GH.ask_genre(ctx, bot)
-  if bingo_type in GH.genres:
-    prompt_nb = await GH.ask_which_prompt(ctx, bot, bingo_type)
-    if prompt_nb == None:
-      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
-    else:
-      message = GH.validate_prompt(ctx.author.name, bingo_type, prompt_nb)
-      await ctx.send(message)
-  else:
-    await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
-
-@bot.command(help="Uncheck a bingo box", aliases=["u"])
-async def uncheckbox(ctx, bingo_type=commands.parameter(default="", description="Specify the genre in which you want to uncheck a box")):
-  if bingo_type not in GH.genres:
-    bingo_type = await GH.ask_genre(ctx, bot)
-  if bingo_type in GH.genres:
-    prompt_nb = await GH.ask_which_prompt(ctx, bot, bingo_type)
-    if prompt_nb == None:
-      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
-    else:
-      message = GH.cancel_prompt(ctx.author.name, bingo_type, prompt_nb)
-      await ctx.send(message)
-  else:
-    await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
-
 @bot.command(help="Get bingo infos on a user", aliases=["i"])
 async def info(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want infos on. Default is you")):
   if user == None:
@@ -121,12 +73,6 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
       bingo_type = GH.check_genre_emoji(emoji_reaction)
       message_content = GH.get_card_info(username, bingo_type)
       message = await message.edit(content=message_content)
-
-@bot.command(help="Import your reading progress from PB", aliases=["p"])
-async def pbimport(ctx, username=commands.parameter(default="", description="Give you PB username")): 
-  await ctx.send("No pb. Don't fret but this might take a few minutes. Especially if you've read a lot this year ;) ")
-  message = await GH.import_books(ctx.author.name, username)
-  await ctx.send(message)
 
 @bot.command(help="Get books a user has read", aliases=["b"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want books of. Default is you")):
@@ -177,6 +123,62 @@ async def rules(ctx):
   message += "- Speaking of special prizes, we have prepared a mini list of achievements you can try to get all through this bingo, the most obvious ones being, be get a bingo, and complete a card fully. But we'll keep most of them a secret, as to not outshine the bingo card. The point is for you to just enjoy your yearly readings, and sometimes you might get some special badges randomly, just for fun.\n"
   message += "- Finally, there is this bot that has been created, to help you keep track of where you're at in the bingo, of where other people are in their bingo, and distribute badges. If you don't know how to use it, just type '!help' in the channel, and it will tell you what it can do. If it's still unclear, or if it does not work correctly, you can always ask valouz, she's responsible for it.\n"
   message += "Hope this helped. Have a nice bingo !"
+  await ctx.send(message)
+
+
+@bot.command(help="Declare you've made a bingo")
+async def bingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
+  if genre not in GH.genres:
+    genre = await GH.ask_genre(ctx, bot)
+  if genre == "":
+      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+  else:
+    message = GH.save_bingo(ctx.author.name, genre)
+    await ctx.send(message)
+
+@bot.command(help="Cancel the bingo you've declared", aliases=["cb"])
+async def cancelbingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
+  if genre not in GH.genres:
+    genre = await GH.ask_genre(ctx, bot)
+  if genre == "":
+        await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+  else:
+    message = GH.cancel_bingo(ctx.author.name, genre)
+    await ctx.send(message)
+
+@bot.command(help="Check a bingo box", aliases=["c"])
+async def checkbox(ctx, bingo_type=commands.parameter(default="", description="Specify the genre in which you want to check a box")):
+  if bingo_type not in GH.genres:
+    bingo_type = await GH.ask_genre(ctx, bot)
+  if bingo_type in GH.genres:
+    prompt_nb = await GH.ask_which_prompt(ctx, bot, bingo_type)
+    if prompt_nb == None:
+      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+    else:
+      message = GH.validate_prompt(ctx.author.name, bingo_type, prompt_nb)
+      await ctx.send(message)
+  else:
+    await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+
+@bot.command(help="Uncheck a bingo box", aliases=["u"])
+async def uncheckbox(ctx, bingo_type=commands.parameter(default="", description="Specify the genre in which you want to uncheck a box")):
+  if bingo_type not in GH.genres:
+    bingo_type = await GH.ask_genre(ctx, bot)
+  if bingo_type in GH.genres:
+    prompt_nb = await GH.ask_which_prompt(ctx, bot, bingo_type)
+    if prompt_nb == None:
+      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+    else:
+      message = GH.cancel_prompt(ctx.author.name, bingo_type, prompt_nb)
+      await ctx.send(message)
+  else:
+    await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+
+
+@bot.command(help="Import your reading progress from PB", aliases=["p"])
+async def pbimport(ctx, username=commands.parameter(default="", description="Give you PB username")): 
+  await ctx.send("No pb. Don't fret but this might take a few minutes. Especially if you've read a lot this year ;) ")
+  message = await GH.import_books(ctx.author.name, username)
   await ctx.send(message)
 
 
