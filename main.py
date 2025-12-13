@@ -24,6 +24,23 @@ genre_names = []
 for item in GH.genres:
   genre_names.append(item[1])
 
+channel_names = [
+  "Romance Genre Bingo Board",
+  "Main PB Board",
+  "Mystery Genre Bingo Board",
+  "Litfic Genre Bingo Board",
+  "Retellings Genre Bingo Board",
+  "Classics Genre Bingo Board",
+  "Non-Fic Genre Bingo Board",
+  "Sci-Fi Genre Bingo Board",
+  "Horror Genre Bingo Board",
+  "Fantasy Genre Bingo Board",
+  "Smut Genre Bingo Board"
+]
+
+def channel_is_not_okay(ctx):
+  return(str(ctx.channel) not in channel_names)
+
 async def wait_for_message(ctx):
   def check(msg):
     return msg.author == ctx.author
@@ -52,8 +69,17 @@ async def hello(ctx):
   except asyncio.TimeoutError:
     await ctx.send("You didn't respond in time")
 
+@bot.command(help="Don't mind this, this command is for developing purposes")
+async def test(ctx):
+  if channel_is_not_okay(ctx):
+    return
+  print(ctx.channel)
+
+
 @bot.command(help="Get bingo infos on a user", aliases=["i"])
 async def info(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want infos on. Default is you")):
+  if channel_is_not_okay(ctx):
+    return
   if user == None:
     user = ctx.author.name
   username = str(user)
@@ -66,6 +92,8 @@ async def info(ctx, user: discord.Member=commands.parameter(default=None, descri
 
 @bot.command(help="Get bingo card infos of a user", aliases=["ci"])
 async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want infos on. Default is you")):
+  if channel_is_not_okay(ctx):
+    return
   if user == None:
     user = ctx.author.name
   username = str(user)
@@ -85,6 +113,8 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
 
 @bot.command(help="Get books a user has read", aliases=["bo"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want books of. Default is you")):
+  if channel_is_not_okay(ctx):
+    return
   timeout = time.time() + 60 * 2
   nb_books_per_page = 15
 
@@ -125,6 +155,8 @@ async def books(ctx, user: discord.Member=commands.parameter(default=None, descr
 
 @bot.command(help="Get the rules of the 2026 bingo", aliases=["r"])
 async def rules(ctx):
+  if channel_is_not_okay(ctx):
+    return
   message = "This bingo challenge is meant to be played all through 2026.\n"
   message += "- There are multiple bingo cards that you can complete, available in the 'bingo-2026' channel, and there is a thread for each card. There is a main bingo card with 25 prompts that are general goals for the year, and 10 mini bingo cards that are genre specific.\n"
   message += "- You can choose to do any of the cards, or not do any of course, you do you. Some of the prompts from the main card are related to the mini bingo cards though, so keep that in mind.\n"
@@ -137,6 +169,8 @@ async def rules(ctx):
 
 @bot.command(help="Declare you've made a bingo", aliases=["bi"])
 async def bingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
+  if channel_is_not_okay(ctx):
+    return
   if genre not in genre_names:
     genre = await GH.ask_genre(ctx, bot)
   if genre == "":
@@ -147,6 +181,8 @@ async def bingo(ctx, genre=commands.parameter(default="", description="Specify t
 
 @bot.command(help="Cancel the bingo you've declared", aliases=["cb"])
 async def cancelbingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
+  if channel_is_not_okay(ctx):
+    return
   if genre not in genre_names:
     genre = await GH.ask_genre(ctx, bot)
   if genre == "":
@@ -157,6 +193,8 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="Spe
 
 @bot.command(help="Declare you've fully checked a card", aliases=["f"])
 async def fullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
+  if channel_is_not_okay(ctx):
+    return
   if genre not in genre_names:
     genre = await GH.ask_genre(ctx, bot)
   if genre == "":
@@ -167,6 +205,8 @@ async def fullcard(ctx, genre=commands.parameter(default="", description="Specif
 
 @bot.command(help="Cancel the bingo you've declared", aliases=["cf"])
 async def cancelfullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
+  if channel_is_not_okay(ctx):
+    return
   if genre not in genre_names:
     genre = await GH.ask_genre(ctx, bot)
   if genre == "":
@@ -177,6 +217,8 @@ async def cancelfullcard(ctx, genre=commands.parameter(default="", description="
 
 @bot.command(help="Check a bingo box", aliases=["c"])
 async def checkbox(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to check a box")):
+  if channel_is_not_okay(ctx):
+    return
   if genre not in genre_names:
     genre = await GH.ask_genre(ctx, bot)
   if genre in genre_names:
@@ -200,6 +242,8 @@ async def checkbox(ctx, genre=commands.parameter(default="", description="Specif
 
 @bot.command(help="Uncheck a bingo box", aliases=["u"])
 async def uncheckbox(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to uncheck a box")):
+  if channel_is_not_okay(ctx):
+    return
   if genre not in genre_names:
     genre = await GH.ask_genre(ctx, bot)
   if genre in genre_names:
@@ -223,6 +267,8 @@ async def uncheckbox(ctx, genre=commands.parameter(default="", description="Spec
 
 @bot.command(help="Import your reading progress from PB", aliases=["p"])
 async def pbimport(ctx, username=commands.parameter(default="", description="Give you PB username")): 
+  if channel_is_not_okay(ctx):
+    return
   await ctx.send("No problem. Don't fret but this might take a few minutes. Especially if you've read a lot this year ;) ")
   res = await GH.import_books(ctx.author.name, username)
   await ctx.send(res[0])
