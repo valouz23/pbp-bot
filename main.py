@@ -13,7 +13,8 @@ intents = discord.Intents.default()
 intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
-datetime_format = "%m/%d/%Y, %H:%M:%S"
+next_emoji = "▶️"
+prev_emoji = "◀️"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.abspath(os.path.join(BASE_DIR, 'data'))
@@ -108,7 +109,7 @@ async def uncheckbox(ctx, bingo_type=""):
   else:
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
 
-@bot.command(help="Get infos (related to bingo only) on a user, shortcut $i", aliases=["i"])
+@bot.command(help="Get infos (related to bingo only) on a user, shortcut !i", aliases=["i"])
 async def info(ctx, user: discord.Member=None):
   if user == None:
     user = ctx.author.name
@@ -120,7 +121,7 @@ async def info(ctx, user: discord.Member=None):
   message_content += f"\n\n If you want more infos specific to bingo cards use $cardinfos. If you want infos on books read, use $books"
   await ctx.send(message_content)
 
-@bot.command(help="Get infos (related to bingo only) on a user, shortcut $i", aliases=["ci"])
+@bot.command(help="Get infos (related to bingo only) on a user, shortcut !i", aliases=["ci"])
 async def cardinfo(ctx, user: discord.Member=None):
   if user == None:
     user = ctx.author.name
@@ -134,33 +135,51 @@ async def cardinfo(ctx, user: discord.Member=None):
     message = GH.get_card_info(username, bingo_type)
     await ctx.send(message)
 
+@bot.command(help="Import your reading progress from pagebound")
+async def importdata(ctx, username=""): 
+  await ctx.send("No pb. Don't fret but this might take a few minutes. Especially if you've read a lot this year ;) ")
+  message = await GH.import_books(ctx.author.name, username)
+  await ctx.send(message)
 
-# @bot.command(help="Say you've finished a book")
-# async def read(ctx, *args):
-#   title = ' '.join(args)
-#   author = ctx.author.name
-#   file_name = author + ".json"
-#   author_data = load_data(file_name)
-#   if author_data == {}:
-#     author_data = basic_user_data
-#   bot_message = save_book(ctx, author_data, title, file_name)
-#   await ctx.send(bot_message)
+@bot.command(help="Get books a user has read you have read")
+async def books(ctx, user: discord.Member=None):
+  timeout = time.time() + 60 * 2
+  nb_books_per_page = 15
 
-# @bot.command(help="Get books you have read")
-# async def books(ctx, user: discord.Member=None):
-#   if user == None:
-#     user = ctx.author.name
-#   user_name = str(user)
-#   file_name = user_name + ".json"
-#   author_data = load_data(file_name)
-#   if author_data == {}:
-#     await ctx.send(f"It seems this person either isn't on the server, or have not participated in the bingo yet.")
-#   else:
-#     response_message = f"\nHere is the list of books {user} has read this year :\n"
-#     for book in author_data["book_list"]:
-#       response_message += f"- {book}\n"
+  if user == None:
+    user = ctx.author.name
+  user_name = str(user)
+  books = GH.get_books(user_name)
+
+  page_nb = 1
+  nb_total_pages = math.ceil(len(books)/nb_books_per_page)
+  message = ""
+  first_item = 0
+  while time.time() < timeout:
+    if page_nb == 0:
+      page_nb = 15
+    first_item = nb_books_per_page*(page_nb-1)
+    last_item = first_item + nb_books_per_page
+    if page_nb == nb_total_pages:
+      last_item = len(books)
+    books_in_page = books[first_item: last_item]
+
+    message = await GH.print_book_page(ctx, bot, user_name, books_in_page, page_nb, nb_total_pages, nb_books_per_page, message)
+    def check(reaction, user):
+      return user == ctx.author
+    reaction = await bot.wait_for("reaction_add", check=check)
+    emoji_reaction = str(reaction[0])
     
-#     await ctx.send(response_message)
+    if emoji_reaction == prev_emoji:
+      page_nb -= 1
+    else:
+      if emoji_reaction == next_emoji:
+        page_nb += 1
+    await message.remove_reaction(next_emoji, ctx.author)
+    await message.remove_reaction(prev_emoji, ctx.author)
+    page_nb = page_nb%nb_total_pages
+    if page_nb == 0:
+      page_nb = nb_total_pages
 
 
 # @bot.command(help="Get the rules of the 2026 bingo, shortcut $r", aliases=["r"])

@@ -3,6 +3,7 @@ from data.models.user import User
 from data.models.badge import Badge
 from data.models.genre import Genre
 from data.models.prompt import Prompt
+from data.models.book import Book
 
 def get_names(list):
   cleaned = []
@@ -71,13 +72,21 @@ class DataHandler:
     db.commit()
     db.close()
 
+  def basic_update(self, table, new_data, where_clause):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"UPDATE {table} SET {new_data} WHERE {where_clause};"
+    cursor.execute(query)
+    db.commit()
+    db.close()
+
   def get_user(self, name):
     users = self.where_select("*", "user", f"name = '{name}'")
     if len(users) == 0:
       self.basic_insert("user", "(name)", f"('{name}')")
       users = self.where_select("*", "user", f"name = '{name}'")
     user_data = users[0]
-    user = User(user_data[0], user_data[1])
+    user = User(user_data[0], user_data[1], user_data[2])
     return user
 
   def get_badge(self, name):
@@ -115,3 +124,15 @@ class DataHandler:
       if item[2] == rank:
         prompt = Prompt(item[0],item[1],item[2],item[3])
     return prompt
+
+  def get_books(self, user):
+    where_clause = f"user_id = '{user.id}'"
+    books_data = self.where_select("*", "user_books", where_clause)
+    books = []
+    for item in books_data:
+      where_clause = f"id = '{item[2]}'"
+      book_data = self.where_select("*", "book", where_clause)
+      book_data = book_data[0]
+      book = Book(book_data[0], book_data[1], book_data[2], book_data[3])
+      books.append(book)
+    return books

@@ -1,5 +1,6 @@
 import math
 from data.DataHandler import DataHandler
+from Scraper import Scraper
 
 genre_emojis = {
   "classics": "\N{Classical Building}",
@@ -160,6 +161,7 @@ list_card_prompts = {
 genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
 
 DH = DataHandler()
+Scraper = Scraper()
 
 class GameHandler:
   def __init__(self):
@@ -229,6 +231,34 @@ class GameHandler:
     badges = [thumbs_up_emoji, thumbs_down_emoji, check_emoji]
     return badges
 
+  def get_books(self, username):
+    user = DH.get_user(username)
+    books = DH.get_books(user)
+    return books
+    
+  async def import_books(self, username, pb_name):
+    user = DH.get_user(username)
+    if user.pb_name == "" and pb_name == "":
+      message = "Sorry, I need a pb username"
+    else:
+      if pb_name != "":
+        books = await Scraper.get_books_of_user_and_save_them(pb_name)
+      else:
+        books = await Scraper.get_books_of_user_and_save_them(user.pb_name)
+      if books == []:
+        return("Sorry I did not find any books for that user. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help.")
+      DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")
+      already_stored_data = DH.get_books(user)
+      for book in already_stored_data:
+        if book not in books:
+          where_clause = f"user_id = '{user.id}' AND book_id = '{book.id}'"
+          DH.basic_delete("user_books", where_clause)
+      for book in books:
+        if book not in already_stored_data:
+          DH.basic_insert("user_books", "(user_id, book_id)", f"('{user.id}','{book.id}')")
+      message = "Yay I got all the info ! Check out the list of books you've read this year !"
+    return(message)
+
   async def ask_genre(self, ctx, bot):
     print("oooouh i need genre")
     message_content = "Sooooo... What genre are we talking about ? React with the corresponding emoji please :"
@@ -284,4 +314,20 @@ class GameHandler:
     else:
       return response_nb
 
+  async def print_book_page(self, ctx, bot, username, books, page_nb, nb_total_pages, modulo, old_message):
+    message_content = f"Here is the list of books read by {username} so far this year :\n\n"
+    for book in books:
+      message_content += f"**{book.title}** by *{book.author}*\n"
+    message_content += f"page {page_nb}/{nb_total_pages}"
+    if old_message == "":
+      message = await ctx.send(message_content)
+    else:
+      message = await old_message.edit(content=message_content)
+    await message.add_reaction(prev_emoji)
+    await message.add_reaction(next_emoji)
+    
+    return message
+    
+      
+    
 
