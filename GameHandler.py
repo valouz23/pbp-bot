@@ -2,24 +2,12 @@ import math
 from data.DataHandler import DataHandler
 from Scraper import Scraper
 
-genre_emojis = {
-  "main": "\N{Trophy}",
-  "classics": "\N{Classical Building}",
-  "fantasy": "\N{Crystal Ball}",
-  "horror": "\N{Ghost}",
-  "litfic": "\N{Fire}",
-  "mystery": "\N{Bust in Silhouette}",
-  "non-fic": "\N{Rocket}",
-  "retelling": "\N{Fairy}",
-  "romance": "\N{Anatomical Heart}",
-  "sci-fi": "\N{Alien Monster}",
-  "smut": "\N{Peach}"
-}
 thumbs_up_emoji = "👍"
 thumbs_down_emoji = "👎"
 next_emoji = "▶️"
 prev_emoji = "◀️"
 check_emoji = "✅"
+
 list_card_prompts = {
   "main": [
     "Rate a book 5 stars",
@@ -159,14 +147,27 @@ list_card_prompts = {
     "Taboo Topic"
   ]
 }
-genre_list = ["main", "classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
 
 DH = DataHandler()
 Scraper = Scraper()
 
 class GameHandler:
   def __init__(self):
-    self.genres = genre_list
+    genres_data = DH.basic_select("*", "genre")
+    self.genres = genres_data
+    self.genre_react_emojis = {
+      "main": "\N{Trophy}",
+      "classics": "\N{Classical Building}",
+      "fantasy": "\N{Crystal Ball}",
+      "horror": "\N{Ghost}",
+      "litfic": "\N{Fire}",
+      "mystery": "\N{Bust in Silhouette}",
+      "non-fic": "\N{Rocket}",
+      "retelling": "\N{Fairy}",
+      "romance": "\N{Anatomical Heart}",
+      "sci-fi": "\N{Alien Monster}",
+      "smut": "\N{Peach}"
+    }
 
   def save_bingo(self, username, genrename, type_bingo):
     user = DH.get_user(username)
@@ -209,7 +210,7 @@ class GameHandler:
     prompts = DH.get_prompts(genre)
     user = DH.get_user(username)
     example = [("5 stars", True), ("1 star", False)]
-    message_content = f"=======================================================\nHere are the state of {user.name}'s {genre_emojis[genre.name]} {genre.name} card :"
+    message_content = f"=======================================================\nHere are the state of {user.name}'s {self.genre_react_emojis[genre.name]} {genre.name} card :"
     for prompt in prompts:
       message_content += f"\n- {prompt.description}"
       if self.has_prompt(user, prompt):
@@ -219,7 +220,6 @@ class GameHandler:
   def validate_prompt(self, username, genrename, prompt_rank):
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
-    print(prompt_rank)
     prompt = DH.get_prompt(genre, prompt_rank)
     DH.basic_insert("user_prompts", "(user_id, prompt_id)", f"('{user.id}', '{prompt.id}')")
     return(f"Congrats on validating {prompt.description} !")
@@ -230,7 +230,7 @@ class GameHandler:
     prompt = DH.get_prompt(genre, prompt_rank)
     where_clause = f"user_id = '{user.id}' AND prompt_id = '{prompt.id}'"
     DH.basic_delete("user_prompts", where_clause)
-    return(f"Congrats on validating {prompt.description} !")
+    return(f"I have successfully cancelled {prompt.description} prompt")
 
   def get_user_badges(self, username):
     user = DH.get_user(username)
@@ -244,8 +244,8 @@ class GameHandler:
 
   def check_genre_emoji(self, emoji):
     genre = ""
-    for key in genre_emojis:
-      if genre_emojis[key] == str(emoji):
+    for key in self.genre_react_emojis:
+      if self.genre_react_emojis[key] == str(emoji):
         genre = key
     return genre
     
@@ -275,11 +275,11 @@ class GameHandler:
 
   async def ask_genre(self, ctx, bot):
     message_content = "Sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
-    for key in genre_emojis:
-      message_content += genre_emojis[key] + " : " + key + "\n"
+    for key in self.genre_react_emojis:
+      message_content += self.genre_react_emojis[key] + " : " + key + "\n"
     pick_genre_message = await ctx.send(message_content)
-    for key in genre_emojis:
-      await pick_genre_message.add_reaction(genre_emojis[key])
+    for key in self.genre_react_emojis:
+      await pick_genre_message.add_reaction(self.genre_react_emojis[key])
     
     def check(reaction, user):
       return user == ctx.author
@@ -287,8 +287,8 @@ class GameHandler:
     emoji_reaction = str(reaction[0])
 
     genre = ""
-    for key in genre_emojis:
-      if genre_emojis[key] == emoji_reaction:
+    for key in self.genre_react_emojis:
+      if self.genre_react_emojis[key] == emoji_reaction:
         genre = key
     
     return genre
@@ -304,7 +304,7 @@ class GameHandler:
     emoji_reaction = reaction[0]
     return (str(emoji_reaction) == thumbs_up_emoji)    
 
-  async def ask_which_prompt(self, ctx, bot, genrename):
+  async def ask_which_prompt(self, ctx, genrename):
     genre = DH.get_genre(genrename)
     user = DH.get_user(ctx.author.name)
     prompt_list = DH.get_prompts(genre)
@@ -316,16 +316,7 @@ class GameHandler:
       if self.has_prompt(user, prompt):
         message_content += " " + check_emoji
     await ctx.send(message_content)
-
-    def check(msg):
-      return msg.author == ctx.author
-    msg = await bot.wait_for("message", check=check)
-    response_nb = int(msg.content)
-
-    if response_nb < 0 or response_nb >= nb_total_prompts:
-      return None
-    else:
-      return response_nb
+    return nb_total_prompts
 
   async def print_book_page(self, ctx, bot, username, books, page_nb, nb_total_pages, modulo, old_message):
     message_content = f"Here is the list of books read by {username} so far this year :\n\n"
@@ -388,4 +379,26 @@ class GameHandler:
         DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
         await ctx.send(f"Congratulations ! You've won the {badge.discord_name} participation badge for importing your reading data to pb !")
     
-
+  async def check_every_genre_badge(self, ctx, username):
+    user = DH.get_user(username)
+    badge = DH.get_badge("every_genre")
+    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    user_badge = DH.where_select("*", "user_badges", where_clause)
+    if len(user_badge) != 0:
+      print("already_has_badge")
+      return
+    genre_ids_from_prompts = []
+    prompts = DH.get_user_prompts(user)
+    for item in prompts:
+      if item.genre_id not in genre_ids_from_prompts:
+        genre_ids_from_prompts.append(item.genre_id)
+    
+    genres_without_main = self.genres
+    for item in genres_without_main:
+      if item[1] == "main":
+        genres_without_main.remove(item)
+    for genre in genres_without_main:
+      if genre[0] not in genre_ids_from_prompts:
+        return
+        DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+    await ctx.send(f"Congratulations ! You've won the {badge.discord_name} badge for checking a box in every genre !")    

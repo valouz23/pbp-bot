@@ -137,6 +137,17 @@ class DataHandler:
         prompt = Prompt(item[0],item[1],item[2],item[3])
     return prompt
 
+  def get_user_prompts(self, user):
+    where_clause = f"user_id = '{user.id}'"
+    user_prompts_data = self.where_select("*", "user_prompts", where_clause)
+    prompts = []
+    for item in user_prompts_data:
+      prompt_data = self.where_select("*", "prompt", f"id = '{item[2]}'")
+      prompt_data = prompt_data[0]
+      prompt = Prompt(prompt_data[0], prompt_data[1], prompt_data[2], prompt_data[3])
+      prompts.append(prompt)
+    return prompts
+
   def get_user_books(self, user):
     where_clause = f"user_id = '{user.id}'"
     books_data = self.where_select("*", "user_books", where_clause)
