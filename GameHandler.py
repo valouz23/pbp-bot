@@ -168,27 +168,30 @@ class GameHandler:
   def __init__(self):
     self.genres = genre_list
 
-  def save_bingo(self, username, genrename):
+  def save_bingo(self, username, genrename, type_bingo):
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
-    badge = DH.get_badge(genre.name + "_bingo")
-    DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+    badge = DH.get_badge(genre.name + "_" + type_bingo)
+    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    user_badge = DH.where_select("*", "user_badges", where_clause)
+    if len(user_badge) == 0:
+      DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
     if genre == "main":
-      message = f"Congrats on your bingo"
+      message = f"Congrats on your {badge.discord_name} {type_bingo}"
     else:
-      message = f"Congrats on your {genre.name} bingo"
+      message = f"Congrats on your {badge.discord_name} {genre.name} {type_bingo}"
     return message
   
-  def cancel_bingo(self, username, genrename):
+  def cancel_bingo(self, username, genrename, type_bingo):
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
-    badge = DH.get_badge(genre.name + "_bingo")
+    badge = DH.get_badge(genre.name + "_" + type_bingo)
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     DH.basic_delete("user_badges", where_clause)
     if genre == "main":
-      message = f"Your bingo has successfully been cancelled :)"
+      message = f"Your {badge.discord_name} {type_bingo} has successfully been cancelled :)"
     else:
-      message = f"Your {genre.name} bingo has successfully been cancelled :)"
+      message = f"Your {badge.discord_name} {genre.name} {type_bingo} has successfully been cancelled :)"
     return message
 
   def has_bingo(self, username, genre):
@@ -229,14 +232,14 @@ class GameHandler:
     DH.basic_delete("user_prompts", where_clause)
     return(f"Congrats on validating {prompt.description} !")
 
-  def get_badges(self, username):
-    print("user has many badges ofc")
-    badges = [thumbs_up_emoji, thumbs_down_emoji, check_emoji]
+  def get_user_badges(self, username):
+    user = DH.get_user(username)
+    badges = DH.get_user_badges(user)
     return badges
 
-  def get_books(self, username):
+  def get_user_books(self, username):
     user = DH.get_user(username)
-    books = DH.get_books(user)
+    books = DH.get_user_books(user)
     return books
 
   def check_genre_emoji(self, emoji):
@@ -249,7 +252,8 @@ class GameHandler:
   async def import_books(self, username, pb_name):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":
-      message = "Sorry, I need a pb username"
+      message = "Sorry, I need a valid pb username. Make sure you took cap letters into account."
+      books = []
     else:
       if pb_name != "":
         books = await Scraper.get_books_of_user_and_save_them(pb_name)
@@ -258,7 +262,7 @@ class GameHandler:
       if books == []:
         return("Sorry I did not find any books for that user. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help.")
       DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")
-      already_stored_data = DH.get_books(user)
+      already_stored_data = DH.get_user_books(user)
       for book in already_stored_data:
         if book not in books:
           where_clause = f"user_id = '{user.id}' AND book_id = '{book.id}'"
@@ -267,7 +271,7 @@ class GameHandler:
         if book not in already_stored_data:
           DH.basic_insert("user_books", "(user_id, book_id)", f"('{user.id}','{book.id}')")
       message = "Yay I got all the info ! Check out the list of books you've read this year !"
-    return(message)
+    return(message, len(books))
 
   async def ask_genre(self, ctx, bot):
     message_content = "Sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
@@ -337,6 +341,51 @@ class GameHandler:
     
     return message
     
-      
+  async def check_books_read_badge(self, ctx, username, nb_read):
+    if nb_read < 5:
+      return ""
+    user = DH.get_user(username)
+    badges = []
+    if nb_read >= 100:
+      badge_type = "ruby"
+      badge = DH.get_badge(badge_type + "_read")
+      badges.append(badge)
+    else:
+      if nb_read >= 50:
+        badge_type = "sapphire"
+        badge = DH.get_badge(badge_type + "_read")
+        badges.append(badge)
+      else:
+        if nb_read >= 25:
+          badge_type = "emerald"
+          badge = DH.get_badge(badge_type + "_read")
+          badges.append(badge)
+        else:
+          if nb_read >= 10:
+            badge_type = "diamond"
+            badge = DH.get_badge(badge_type + "_read")
+            badges.append(badge)
+          else:
+            badge_type = "gold"
+            badge = DH.get_badge(badge_type + "_read")
+            badges.append(badge)
+    for item in badges:
+      where_clause = f"user_id = '{user.id}' AND badge_id = '{item.id}'"
+      user_badge = DH.where_select("*", "user_badges", where_clause)
+      if len(user_badge) == 0:
+        DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {item.id})")
+        badge_name = item.name.split("_")[0]
+        await ctx.send(f"Congratulations ! You've won the {item.discord_name} {badge_name} badge for reading a certain number of books !")
+    return
+  
+  async def check_participation_badge(self, ctx, username, nb_read):
+    if nb_read > 0:
+      user = DH.get_user(username)
+      badge = DH.get_badge("participation")
+      where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+      user_badge = DH.where_select("*", "user_badges", where_clause)
+      if len(user_badge) == 0:
+        DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+        await ctx.send(f"Congratulations ! You've won the {badge.discord_name} participation badge for importing your reading data to pb !")
     
 

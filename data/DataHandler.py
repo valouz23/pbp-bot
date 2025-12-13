@@ -92,12 +92,24 @@ class DataHandler:
   def get_badge(self, name):
     badges = self.where_select("*", "badge", f"name = '{name}'")
     if len(badges) == 0:
-      self.basic_insert("badge", "(name)", f"('{name}')")
+      self.basic_insert("badge", "(name, discord_name)", f"('{name}', '')")
       badges = self.where_select("*", "badge", f"name = '{name}'")
     badge_data = badges[0]
-    badge = Badge(badge_data[0], badge_data[1])
+    badge = Badge(badge_data[0], badge_data[1], badge_data[2])
     return badge
 
+  def get_user_badges(self, user):
+    where_clause = f"user_id = '{user.id}'"
+    user_badges_data = self.where_select("*", "user_badges", where_clause)
+    badges = []
+    for item in user_badges_data:
+      where_clause = f"id = '{item[2]}'"
+      badge_data = self.where_select("*", "badge", where_clause)
+      badge_data = badge_data[0]
+      badge = Badge(badge_data[0], badge_data[1], badge_data[2])
+      badges.append(badge)
+    return(badges)
+    
   def get_genre(self, name):
     genres = self.where_select("*", "genre", f"name = '{name}'")
     if len(genres) == 0:
@@ -125,7 +137,7 @@ class DataHandler:
         prompt = Prompt(item[0],item[1],item[2],item[3])
     return prompt
 
-  def get_books(self, user):
+  def get_user_books(self, user):
     where_clause = f"user_id = '{user.id}'"
     books_data = self.where_select("*", "user_books", where_clause)
     books = []

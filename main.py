@@ -48,11 +48,12 @@ async def info(ctx, user: discord.Member=commands.parameter(default=None, descri
   if user == None:
     user = ctx.author.name
   username = str(user)
-  badges = GH.get_badges(username)
+  badges = GH.get_user_badges(username)
   message_content = f"Here are the badges won by {username} :\n"
   for badge in badges:
-    message_content += f" {badge} "
-  message_content += f"\n\n If you want more infos specific to bingo cards use $cardinfos. If you want infos on books read, use $books"
+    print(badge.name)
+    message_content += f" {badge.discord_name} "
+  message_content += f"\n\nIf you want more infos specific to bingo cards use !cardinfos.\nIf you want infos on books read, use !books.\nIf you want each badges's signification, use !badges"
   await ctx.send(message_content)
 
 @bot.command(help="Get bingo card infos of a user", aliases=["ci"])
@@ -74,7 +75,7 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
       message_content = GH.get_card_info(username, bingo_type)
       message = await message.edit(content=message_content)
 
-@bot.command(help="Get books a user has read", aliases=["b"])
+@bot.command(help="Get books a user has read", aliases=["bo"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want books of. Default is you")):
   timeout = time.time() + 60 * 2
   nb_books_per_page = 15
@@ -82,7 +83,7 @@ async def books(ctx, user: discord.Member=commands.parameter(default=None, descr
   if user == None:
     user = ctx.author.name
   user_name = str(user)
-  books = GH.get_books(user_name)
+  books = GH.get_user_books(user_name)
 
   page_nb = 1
   nb_total_pages = math.ceil(len(books)/nb_books_per_page)
@@ -126,14 +127,14 @@ async def rules(ctx):
   await ctx.send(message)
 
 
-@bot.command(help="Declare you've made a bingo")
+@bot.command(help="Declare you've made a bingo", aliases=["bi"])
 async def bingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
   if genre not in GH.genres:
     genre = await GH.ask_genre(ctx, bot)
   if genre == "":
       await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
   else:
-    message = GH.save_bingo(ctx.author.name, genre)
+    message = GH.save_bingo(ctx.author.name, genre, "bingo")
     await ctx.send(message)
 
 @bot.command(help="Cancel the bingo you've declared", aliases=["cb"])
@@ -143,7 +144,27 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="Spe
   if genre == "":
         await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
   else:
-    message = GH.cancel_bingo(ctx.author.name, genre)
+    message = GH.cancel_bingo(ctx.author.name, genre, "bingo")
+    await ctx.send(message)
+
+@bot.command(help="Declare you've fully checked a card", aliases=["f"])
+async def fullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
+  if genre not in GH.genres:
+    genre = await GH.ask_genre(ctx, bot)
+  if genre == "":
+      await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+  else:
+    message = GH.save_bingo(ctx.author.name, genre, "fullcard")
+    await ctx.send(message)
+
+@bot.command(help="Cancel the bingo you've declared", aliases=["cf"])
+async def cancelfullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
+  if genre not in GH.genres:
+    genre = await GH.ask_genre(ctx, bot)
+  if genre == "":
+        await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
+  else:
+    message = GH.cancel_bingo(ctx.author.name, genre, "fullcard")
     await ctx.send(message)
 
 @bot.command(help="Check a bingo box", aliases=["c"])
@@ -177,9 +198,11 @@ async def uncheckbox(ctx, bingo_type=commands.parameter(default="", description=
 
 @bot.command(help="Import your reading progress from PB", aliases=["p"])
 async def pbimport(ctx, username=commands.parameter(default="", description="Give you PB username")): 
-  await ctx.send("No pb. Don't fret but this might take a few minutes. Especially if you've read a lot this year ;) ")
-  message = await GH.import_books(ctx.author.name, username)
-  await ctx.send(message)
+  await ctx.send("No problem. Don't fret but this might take a few minutes. Especially if you've read a lot this year ;) ")
+  res = await GH.import_books(ctx.author.name, username)
+  await ctx.send(res[0])
+  await GH.check_participation_badge(ctx, username, res[1])
+  await GH.check_books_read_badge(ctx, username, res[1])
 
 
 bot.run("MTQ0NTkxMjIxMTQ4OTk0Nzc4Mw.GchrPr.3XR_gFHDXN62pVk6uD7U7WopSAilIUneQPT0YY")
