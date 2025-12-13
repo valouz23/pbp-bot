@@ -3,6 +3,7 @@ from data.DataHandler import DataHandler
 from Scraper import Scraper
 
 genre_emojis = {
+  "main": "\N{Trophy}",
   "classics": "\N{Classical Building}",
   "fantasy": "\N{Crystal Ball}",
   "horror": "\N{Ghost}",
@@ -158,7 +159,7 @@ list_card_prompts = {
     "Taboo Topic"
   ]
 }
-genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
+genre_list = ["main", "classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
 
 DH = DataHandler()
 Scraper = Scraper()
@@ -167,25 +168,27 @@ class GameHandler:
   def __init__(self):
     self.genres = genre_list
 
-  def save_bingo(self, username, genre):
+  def save_bingo(self, username, genrename):
     user = DH.get_user(username)
+    genre = DH.get_genre(genrename)
     badge = DH.get_badge(genre.name + "_bingo")
     DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
     if genre == "main":
       message = f"Congrats on your bingo"
     else:
-      message = f"Congrats on your {genre} bingo"
+      message = f"Congrats on your {genre.name} bingo"
     return message
   
-  def cancel_bingo(self, username, genre):
+  def cancel_bingo(self, username, genrename):
     user = DH.get_user(username)
+    genre = DH.get_genre(genrename)
     badge = DH.get_badge(genre.name + "_bingo")
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     DH.basic_delete("user_badges", where_clause)
     if genre == "main":
       message = f"Your bingo has successfully been cancelled :)"
     else:
-      message = f"Your {genre} bingo has successfully been cancelled :)"
+      message = f"Your {genre.name} bingo has successfully been cancelled :)"
     return message
 
   def has_bingo(self, username, genre):
@@ -203,9 +206,9 @@ class GameHandler:
     prompts = DH.get_prompts(genre)
     user = DH.get_user(username)
     example = [("5 stars", True), ("1 star", False)]
-    message_content = f"Here are the state of {user.name}'s {genre.name} card :\n"
+    message_content = f"=======================================================\nHere are the state of {user.name}'s {genre_emojis[genre.name]} {genre.name} card :"
     for prompt in prompts:
-      message_content += f"\n{prompt.description}"
+      message_content += f"\n- {prompt.description}"
       if self.has_prompt(user, prompt):
         message_content += f" {check_emoji}"
     return message_content
@@ -260,8 +263,7 @@ class GameHandler:
     return(message)
 
   async def ask_genre(self, ctx, bot):
-    print("oooouh i need genre")
-    message_content = "Sooooo... What genre are we talking about ? React with the corresponding emoji please :"
+    message_content = "Sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
     for key in genre_emojis:
       message_content += genre_emojis[key] + " : " + key + "\n"
     pick_genre_message = await ctx.send(message_content)
@@ -271,15 +273,22 @@ class GameHandler:
     def check(reaction, user):
       return user == ctx.author
     reaction = await bot.wait_for("reaction_add", check=check)
-    emoji_reaction = reaction[0]
+    emoji_reaction = str(reaction[0])
 
     genre = ""
     for key in genre_emojis:
-      if genre_emojis[key] == str(emoji_reaction):
+      if genre_emojis[key] == emoji_reaction:
         genre = key
     
     return genre
 
+  def check_genre_emoji(self, emoji):
+    genre = ""
+    for key in genre_emojis:
+      if genre_emojis[key] == str(emoji):
+        genre = key
+    return genre
+    
   async def ask_main_or_genre(self, ctx, bot):
     message = await ctx.send("Soooooo we talking main card ? Thumbs up for main, Thumbs down for genre please")
     await message.add_reaction(thumbs_up_emoji)
