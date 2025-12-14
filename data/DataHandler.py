@@ -1,0 +1,177 @@
+import mysql.connector as SQLC
+from data.models.user import User
+from data.models.badge import Badge
+from data.models.genre import Genre
+from data.models.prompt import Prompt
+from data.models.book import Book
+
+def get_names(list):
+  cleaned = []
+  for item in list:
+    cleaned.append(item[1])
+  return cleaned
+
+class DataHandler:
+  def __init__(self):
+    self.genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
+
+  def create_connection(self, db_name="pbp-bingo"):
+    return SQLC.connect(
+      host="localhost", 
+      user="root", 
+      passwd="MYSaygtdifil23**", 
+      database=db_name
+    )
+
+  def create_db(self):
+    Cursor = DataBase.cursor()
+    Cursor.execute("CREATE DATABASE pbp-bingo")
+    return Cursor
+  
+  def create_table(self, name, columns=[("name", "VARCHAR(255)")]):
+    db = self.create_connection()
+    cursor = db.cursor()
+    table_query = f"""CREATE TABLE {name} ("""
+    for item in columns:
+      table_query += f"""{item[0]} {item[1]}, """
+    table_query = table_query[:-2]
+    table_query += """);"""
+    cursor.execute(table_query)
+
+  def basic_select(self, properties, table):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"SELECT {properties} FROM {table};"
+    cursor.execute(query)
+    result = cursor.fetchall()
+    db.close()
+    return result
+
+  def where_select(self, properties, table, where_clause):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"SELECT {properties} FROM {table} WHERE {where_clause};"
+    cursor.execute(query)
+    result = cursor.fetchall()
+    db.close()
+    return result
+
+  def basic_insert(self, table, fields, values):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"INSERT INTO {table} {fields} VALUES {values};"
+    cursor.execute(query)
+    db.commit()
+    db.close()
+
+  def basic_delete(self, table, where_clause):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"DELETE FROM {table} WHERE {where_clause};"
+    cursor.execute(query)
+    db.commit()
+    db.close()
+
+  def basic_update(self, table, new_data, where_clause):
+    db = self.create_connection()
+    cursor = db.cursor()
+    query = f"UPDATE {table} SET {new_data} WHERE {where_clause};"
+    cursor.execute(query)
+    db.commit()
+    db.close()
+
+  def get_user(self, name, pb_name=''):
+    users = self.where_select("*", "user", f"name = '{name}'")
+    if len(users) == 0:
+      self.basic_insert("user", "(name, pb_name)", f"('{name}', '{pb_name}')")
+      users = self.where_select("*", "user", f"name = '{name}'")
+    user_data = users[0]
+    user = User(user_data[0], user_data[1], user_data[2])
+    return user
+
+  def get_badge(self, name):
+    badges = self.where_select("*", "badge", f"name = '{name}'")
+    if len(badges) == 0:
+      self.basic_insert("badge", "(name, discord_name)", f"('{name}', '')")
+      badges = self.where_select("*", "badge", f"name = '{name}'")
+    badge_data = badges[0]
+    badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3])
+    return badge
+
+  def get_user_badges(self, user):
+    where_clause = f"user_id = '{user.id}'"
+    user_badges_data = self.where_select("*", "user_badges", where_clause)
+    badges = []
+    for item in user_badges_data:
+      where_clause = f"id = '{item[2]}'"
+      badge_data = self.where_select("*", "badge", where_clause)
+      if len(badge_data) != 0:
+        badge_data = badge_data[0]
+        badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3])
+        badges.append(badge)
+    return(badges)
+    
+  def get_genre(self, name):
+    genres = self.where_select("*", "genre", f"name = '{name}'")
+    if len(genres) == 0:
+      self.basic_insert("genre", "(name)", f"('{name}')")
+      genres = self.where_select("*", "genre", f"name = '{name}'")
+    genre_data = genres[0]
+    genre = Genre(genre_data[0], genre_data[1])
+    return genre
+
+  def get_prompts(self, genre):
+    where_clause = f"genre_id = '{genre.id}'"
+    prompts_data = self.where_select("*", "prompt", where_clause)
+    prompts = []
+    for item in prompts_data:
+      prompt = Prompt(item[0],item[1],item[2],item[3])
+      prompts.append(prompt)
+    return prompts
+
+  def get_prompt(self, genre, rank):
+    where_clause = f"genre_id = '{genre.id}'"
+    prompts_data = self.where_select("*", "prompt", where_clause)
+    prompt = None
+    for item in prompts_data:
+      if item[2] == rank:
+        prompt = Prompt(item[0],item[1],item[2],item[3])
+    return prompt
+
+  def get_user_prompts(self, user):
+    where_clause = f"user_id = '{user.id}'"
+    user_prompts_data = self.where_select("*", "user_prompts", where_clause)
+    prompts = []
+    for item in user_prompts_data:
+      prompt_data = self.where_select("*", "prompt", f"id = '{item[2]}'")
+      prompt_data = prompt_data[0]
+      prompt = Prompt(prompt_data[0], prompt_data[1], prompt_data[2], prompt_data[3])
+      prompts.append(prompt)
+    return prompts
+
+  def get_user_books(self, user):
+    where_clause = f"user_id = '{user.id}'"
+    books_data = self.where_select("*", "user_books", where_clause)
+    books = []
+    for item in books_data:
+      where_clause = f"id = '{item[2]}'"
+      book_data = self.where_select("*", "book", where_clause)
+      book_data = book_data[0]
+      book = Book(book_data[0], book_data[1], book_data[2], book_data[3])
+      books.append(book)
+    return books
+
+  def give_badge_to_user(self, user, badge):
+    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    user_badge = self.where_select("*", "user_badges", where_clause)
+    if len(user_badge) == 0:
+      self.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+      return True
+    return False
+
+  def take_badge_from_user(self, user, badge):
+    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    self.basic_delete("user_badges", where_clause)
+    return badge
+    
+    
