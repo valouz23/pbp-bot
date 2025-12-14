@@ -80,10 +80,10 @@ class DataHandler:
     db.commit()
     db.close()
 
-  def get_user(self, name):
+  def get_user(self, name, pb_name=''):
     users = self.where_select("*", "user", f"name = '{name}'")
     if len(users) == 0:
-      self.basic_insert("user", "(name)", f"('{name}')")
+      self.basic_insert("user", "(name, pb_name)", f"('{name}', '{pb_name}')")
       users = self.where_select("*", "user", f"name = '{name}'")
     user_data = users[0]
     user = User(user_data[0], user_data[1], user_data[2])
@@ -95,7 +95,7 @@ class DataHandler:
       self.basic_insert("badge", "(name, discord_name)", f"('{name}', '')")
       badges = self.where_select("*", "badge", f"name = '{name}'")
     badge_data = badges[0]
-    badge = Badge(badge_data[0], badge_data[1], badge_data[2])
+    badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3])
     return badge
 
   def get_user_badges(self, user):
@@ -105,9 +105,10 @@ class DataHandler:
     for item in user_badges_data:
       where_clause = f"id = '{item[2]}'"
       badge_data = self.where_select("*", "badge", where_clause)
-      badge_data = badge_data[0]
-      badge = Badge(badge_data[0], badge_data[1], badge_data[2])
-      badges.append(badge)
+      if len(badge_data) != 0:
+        badge_data = badge_data[0]
+        badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3])
+        badges.append(badge)
     return(badges)
     
   def get_genre(self, name):
@@ -159,3 +160,18 @@ class DataHandler:
       book = Book(book_data[0], book_data[1], book_data[2], book_data[3])
       books.append(book)
     return books
+
+  def give_badge_to_user(self, user, badge):
+    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    user_badge = self.where_select("*", "user_badges", where_clause)
+    if len(user_badge) == 0:
+      self.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+      return True
+    return False
+
+  def take_badge_from_user(self, user, badge):
+    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    self.basic_delete("user_badges", where_clause)
+    return badge
+    
+    

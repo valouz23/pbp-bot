@@ -35,7 +35,8 @@ channel_names = [
   "Sci-Fi Genre Bingo Board",
   "Horror Genre Bingo Board",
   "Fantasy Genre Bingo Board",
-  "Smut Genre Bingo Board"
+  "Smut Genre Bingo Board",
+  "Bot Conversing"
 ]
 
 def channel_is_not_okay(ctx):
@@ -73,7 +74,6 @@ async def hello(ctx):
 async def test(ctx):
   if channel_is_not_okay(ctx):
     return
-  print(ctx.channel)
 
 
 @bot.command(help="Get bingo infos on a user", aliases=["i"])
@@ -82,9 +82,9 @@ async def info(ctx, user: discord.Member=commands.parameter(default=None, descri
     return
   if user == None:
     user = ctx.author.name
-  username = str(user)
-  badges = GH.get_user_badges(username)
-  message_content = f"Here are the badges won by {username} :\n"
+  user_name = str(user)
+  badges = GH.get_user_badges(user_name)
+  message_content = f"Here are the badges won by {user_name} :\n"
   for badge in badges:
     message_content += f" {badge.discord_name} "
   message_content += f"\n\nIf you want more infos specific to bingo cards use !cardinfos.\nIf you want infos on books read, use !books.\nIf you want each badges's signification, use !badges"
@@ -96,11 +96,11 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
     return
   if user == None:
     user = ctx.author.name
-  username = str(user)
+  user_name = str(user)
   genre = await GH.ask_genre(ctx, bot)
   if genre != "":
     timeout = time.time() + 60*2
-    message_content = GH.get_card_info(username, genre)
+    message_content = GH.get_card_info(user_name, genre)
     message = await ctx.send(message_content)
     def check(reaction, user):
       return user == ctx.author
@@ -108,7 +108,7 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
       reaction = await bot.wait_for("reaction_add", check=check)
       emoji_reaction = str(reaction[0])
       genre = GH.check_genre_emoji(emoji_reaction)
-      message_content = GH.get_card_info(username, genre)
+      message_content = GH.get_card_info(user_name, genre)
       message = await message.edit(content=message_content)
 
 @bot.command(help="Get books a user has read", aliases=["bo"])
@@ -178,6 +178,7 @@ async def bingo(ctx, genre=commands.parameter(default="", description="Specify t
   else:
     message = GH.save_bingo(ctx.author.name, genre, "bingo")
     await ctx.send(message)
+    GH.give_testing_badge(ctx.author.name)
 
 @bot.command(help="Cancel the bingo you've declared", aliases=["cb"])
 async def cancelbingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
@@ -190,6 +191,7 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="Spe
   else:
     message = GH.cancel_bingo(ctx.author.name, genre, "bingo")
     await ctx.send(message)
+    GH.give_testing_badge(ctx.author.name)
 
 @bot.command(help="Declare you've fully checked a card", aliases=["f"])
 async def fullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
@@ -202,8 +204,9 @@ async def fullcard(ctx, genre=commands.parameter(default="", description="Specif
   else:
     message = GH.save_bingo(ctx.author.name, genre, "fullcard")
     await ctx.send(message)
+    GH.give_testing_badge(ctx.author.name)
 
-@bot.command(help="Cancel the bingo you've declared", aliases=["cf"])
+@bot.command(help="Cancel the card you've fully checked", aliases=["cf"])
 async def cancelfullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
   if channel_is_not_okay(ctx):
     return
@@ -214,6 +217,7 @@ async def cancelfullcard(ctx, genre=commands.parameter(default="", description="
   else:
     message = GH.cancel_bingo(ctx.author.name, genre, "fullcard")
     await ctx.send(message)
+    GH.give_testing_badge(ctx.author.name)
 
 @bot.command(help="Check a bingo box", aliases=["c"])
 async def checkbox(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to check a box")):
@@ -237,6 +241,7 @@ async def checkbox(ctx, genre=commands.parameter(default="", description="Specif
           await GH.check_every_genre_badge(ctx, ctx.author.name)
       except Exception:
         stay = False
+    GH.give_testing_badge(ctx.author.name)
   else:
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
 
@@ -261,6 +266,7 @@ async def uncheckbox(ctx, genre=commands.parameter(default="", description="Spec
           await ctx.send(message)
       except Exception:
         stay = False
+    GH.give_testing_badge(ctx.author.name)
   else:
     await ctx.send("I'm sorry I didn't get that. Please try again from the beginning. If the issue persists, contact Valouz.")
 
@@ -272,8 +278,9 @@ async def pbimport(ctx, username=commands.parameter(default="", description="Giv
   await ctx.send("No problem. Don't fret but this might take a few minutes. Especially if you've read a lot this year ;) ")
   res = await GH.import_books(ctx.author.name, username)
   await ctx.send(res[0])
-  await GH.check_participation_badge(ctx, username, res[1])
-  await GH.check_books_read_badge(ctx, username, res[1])
+  await GH.check_participation_badge(ctx, ctx.author.name, res[1])
+  await GH.check_books_read_badge(ctx, ctx.author.name, res[1])
+  GH.give_testing_badge(ctx.author.name)
 
 
 bot.run("MTQ0NTkxMjIxMTQ4OTk0Nzc4Mw.GchrPr.3XR_gFHDXN62pVk6uD7U7WopSAilIUneQPT0YY")

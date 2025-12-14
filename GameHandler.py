@@ -235,7 +235,11 @@ class GameHandler:
   def get_user_badges(self, username):
     user = DH.get_user(username)
     badges = DH.get_user_badges(user)
-    return badges
+    active_badges=[]
+    for badge in badges:
+      if badge.is_active:
+        active_badges.append(badge)
+    return active_badges
 
   def get_user_books(self, username):
     user = DH.get_user(username)
@@ -257,11 +261,11 @@ class GameHandler:
     else:
       if pb_name != "":
         books = await Scraper.get_books_of_user_and_save_them(pb_name)
+        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")        
       else:
         books = await Scraper.get_books_of_user_and_save_them(user.pb_name)
       if books == []:
         return("Sorry I did not find any books for that user. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help.")
-      DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")
       already_stored_data = DH.get_user_books(user)
       for book in already_stored_data:
         if book not in books:
@@ -335,48 +339,43 @@ class GameHandler:
   async def check_books_read_badge(self, ctx, username, nb_read):
     if nb_read < 5:
       return ""
-    user = DH.get_user(username)
-    badges = []
+    user = DH.get_user(username)    
     if nb_read >= 100:
       badge_type = "ruby"
-      badge = DH.get_badge(badge_type + "_read")
-      badges.append(badge)
+      number_threshold = 100
     else:
       if nb_read >= 50:
         badge_type = "sapphire"
-        badge = DH.get_badge(badge_type + "_read")
-        badges.append(badge)
+        number_threshold = 50
       else:
         if nb_read >= 25:
           badge_type = "emerald"
-          badge = DH.get_badge(badge_type + "_read")
-          badges.append(badge)
+          number_threshold = 25
         else:
           if nb_read >= 10:
             badge_type = "diamond"
-            badge = DH.get_badge(badge_type + "_read")
-            badges.append(badge)
+            number_threshold = 10
           else:
             badge_type = "gold"
-            badge = DH.get_badge(badge_type + "_read")
-            badges.append(badge)
-    for item in badges:
-      where_clause = f"user_id = '{user.id}' AND badge_id = '{item.id}'"
-      user_badge = DH.where_select("*", "user_badges", where_clause)
-      if len(user_badge) == 0:
-        DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {item.id})")
-        badge_name = item.name.split("_")[0]
-        await ctx.send(f"Congratulations ! You've won the {item.discord_name} {badge_name} badge for reading a certain number of books !")
-    return
+            number_threshold = 5
+    new_badge = DH.get_badge(badge_type + "_read")
+    user_badges = DH.get_user_badges(user)
+    current_badges = []
+    for item in user_badges:
+      if "_read" in item.name:
+        current_badges.append(item)
+    if new_badge not in current_badges:
+      for current_badge in current_badges:
+        DH.take_badge_from_user(user, current_badge)
+      DH.give_badge_to_user(user, new_badge)
+      await ctx.send(f"Congratulations ! You've won the {new_badge.discord_name} badge for reading over {number_threshold} books !")
   
   async def check_participation_badge(self, ctx, username, nb_read):
     if nb_read > 0:
       user = DH.get_user(username)
       badge = DH.get_badge("participation")
-      where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
-      user_badge = DH.where_select("*", "user_badges", where_clause)
-      if len(user_badge) == 0:
-        DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+      new_badge = DH.give_badge_to_user(user, badge)
+      if new_badge:
         await ctx.send(f"Congratulations ! You've won the {badge.discord_name} participation badge for importing your reading data to pb !")
     
   async def check_every_genre_badge(self, ctx, username):
@@ -385,7 +384,6 @@ class GameHandler:
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     user_badge = DH.where_select("*", "user_badges", where_clause)
     if len(user_badge) != 0:
-      print("already_has_badge")
       return
     genre_ids_from_prompts = []
     prompts = DH.get_user_prompts(user)
@@ -400,5 +398,15 @@ class GameHandler:
     for genre in genres_without_main:
       if genre[0] not in genre_ids_from_prompts:
         return
-        DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+    DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
     await ctx.send(f"Congratulations ! You've won the {badge.discord_name} badge for checking a box in every genre !")    
+
+  def give_testing_badge(self, username):
+    user = DH.get_user(username)
+    if username == "valouzpepouze" or username == "seriousgoosie":
+      badge = DH.get_badge("sparkly_testing")
+    else:
+      badge = DH.get_badge("testing")
+    new_badge = DH.give_badge_to_user(user, badge)
+    
+
