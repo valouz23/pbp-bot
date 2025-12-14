@@ -1,13 +1,12 @@
 import discord
 import asyncio
-import datetime
-import json
 import os
-import emoji
 import time
 import math
 from discord.ext import commands
 from GameHandler import GameHandler
+
+exec(open("env.py").read())
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -15,9 +14,6 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 next_emoji = "▶️"
 prev_emoji = "◀️"
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.abspath(os.path.join(BASE_DIR, 'data'))
 
 GH = GameHandler()
 genre_names = []
@@ -282,5 +278,6 @@ async def pbimport(ctx, username=commands.parameter(default="", description="Giv
   await GH.check_books_read_badge(ctx, ctx.author.name, res[1])
   GH.give_testing_badge(ctx.author.name)
 
+token = os.environ['TOKEN']
 
-bot.run("MTQ0NTkxMjIxMTQ4OTk0Nzc4Mw.GchrPr.3XR_gFHDXN62pVk6uD7U7WopSAilIUneQPT0YY")
+bot.run(token)
