@@ -4,12 +4,13 @@ from data.models.badge import Badge
 from data.models.genre import Genre
 from data.models.prompt import Prompt
 from data.models.book import Book
+from env import get_host
+from env import get_password
+from env import get_user
 
-def get_names(list):
-  cleaned = []
-  for item in list:
-    cleaned.append(item[1])
-  return cleaned
+host = get_host()
+user = get_user()
+password = get_password()
 
 class DataHandler:
   def __init__(self):
@@ -17,16 +18,17 @@ class DataHandler:
 
   def create_connection(self, db_name="pbp-bingo"):
     return SQLC.connect(
-      host="localhost", 
-      user="root", 
-      passwd="MYSaygtdifil23**", 
+      host=host,
+      user=user,
+      passwd=password,
       database=db_name
     )
 
   def create_db(self):
-    Cursor = DataBase.cursor()
-    Cursor.execute("CREATE DATABASE pbp-bingo")
-    return Cursor
+    db = self.create_connection()
+    cursor = db.cursor()
+    cursor.execute("CREATE DATABASE pbp-bingo")
+    return cursor
   
   def create_table(self, name, columns=[("name", "VARCHAR(255)")]):
     db = self.create_connection()
@@ -37,6 +39,8 @@ class DataHandler:
     table_query = table_query[:-2]
     table_query += """);"""
     cursor.execute(table_query)
+    db.commit()
+    db.close()
 
   def basic_select(self, properties, table):
     db = self.create_connection()
@@ -80,6 +84,7 @@ class DataHandler:
     db.commit()
     db.close()
 
+
   def get_user(self, name, pb_name=''):
     users = self.where_select("*", "user", f"name = '{name}'")
     if len(users) == 0:
@@ -88,55 +93,6 @@ class DataHandler:
     user_data = users[0]
     user = User(user_data[0], user_data[1], user_data[2])
     return user
-
-  def get_badge(self, name):
-    badges = self.where_select("*", "badge", f"name = '{name}'")
-    if len(badges) == 0:
-      self.basic_insert("badge", "(name, discord_name)", f"('{name}', '')")
-      badges = self.where_select("*", "badge", f"name = '{name}'")
-    badge_data = badges[0]
-    badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3])
-    return badge
-
-  def get_user_badges(self, user):
-    where_clause = f"user_id = '{user.id}'"
-    user_badges_data = self.where_select("*", "user_badges", where_clause)
-    badges = []
-    for item in user_badges_data:
-      where_clause = f"id = '{item[2]}'"
-      badge_data = self.where_select("*", "badge", where_clause)
-      if len(badge_data) != 0:
-        badge_data = badge_data[0]
-        badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3])
-        badges.append(badge)
-    return(badges)
-    
-  def get_genre(self, name):
-    genres = self.where_select("*", "genre", f"name = '{name}'")
-    if len(genres) == 0:
-      self.basic_insert("genre", "(name)", f"('{name}')")
-      genres = self.where_select("*", "genre", f"name = '{name}'")
-    genre_data = genres[0]
-    genre = Genre(genre_data[0], genre_data[1])
-    return genre
-
-  def get_prompts(self, genre):
-    where_clause = f"genre_id = '{genre.id}'"
-    prompts_data = self.where_select("*", "prompt", where_clause)
-    prompts = []
-    for item in prompts_data:
-      prompt = Prompt(item[0],item[1],item[2],item[3])
-      prompts.append(prompt)
-    return prompts
-
-  def get_prompt(self, genre, rank):
-    where_clause = f"genre_id = '{genre.id}'"
-    prompts_data = self.where_select("*", "prompt", where_clause)
-    prompt = None
-    for item in prompts_data:
-      if item[2] == rank:
-        prompt = Prompt(item[0],item[1],item[2],item[3])
-    return prompt
 
   def get_user_prompts(self, user):
     where_clause = f"user_id = '{user.id}'"
@@ -161,6 +117,66 @@ class DataHandler:
       books.append(book)
     return books
 
+  def get_user_badges(self, user):
+    where_clause = f"user_id = '{user.id}'"
+    user_badges_data = self.where_select("*", "user_badges", where_clause)
+    badges = []
+    for item in user_badges_data:
+      where_clause = f"id = '{item[2]}'"
+      badge_data = self.where_select("*", "badge", where_clause)
+      if len(badge_data) != 0:
+        badge_data = badge_data[0]
+        badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3], badge_data[4])
+        badges.append(badge)
+    return(badges)
+
+
+  def get_genre(self, name):
+    genres = self.where_select("*", "genre", f"name = '{name}'")
+    if len(genres) == 0:
+      self.basic_insert("genre", "(name)", f"('{name}')")
+      genres = self.where_select("*", "genre", f"name = '{name}'")
+    genre_data = genres[0]
+    genre = Genre(genre_data[0], genre_data[1])
+    return genre
+
+
+  def get_prompts(self, genre):
+    where_clause = f"genre_id = '{genre.id}'"
+    prompts_data = self.where_select("*", "prompt", where_clause)
+    prompts = []
+    for item in prompts_data:
+      prompt = Prompt(item[0],item[1],item[2],item[3])
+      prompts.append(prompt)
+    return prompts
+
+  def get_prompt(self, genre, spot):
+    where_clause = f"genre_id = '{genre.id}'"
+    prompts_data = self.where_select("*", "prompt", where_clause)
+    prompt = None
+    for item in prompts_data:
+      if item[2] == spot:
+        prompt = Prompt(item[0],item[1],item[2],item[3])
+    return prompt
+
+
+  def get_badge(self, name):
+    badges = self.where_select("*", "badge", f"name = '{name}'")
+    if len(badges) == 0:
+      self.basic_insert("badge", "(name, discord_name)", f"('{name}', '')")
+      badges = self.where_select("*", "badge", f"name = '{name}'")
+    badge_data = badges[0]
+    badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3], badge_data[4])
+    return badge
+
+  def get_active_badges(self):
+    badges_data = self.where_select("*", "badge", "is_active = 1")
+    badges = []
+    for item in badges_data:
+      badge = Badge(item[0], item[1], item[2], item[3], item[4])
+      badges.append(badge)
+    return(badges)
+
   def give_badge_to_user(self, user, badge):
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     user_badge = self.where_select("*", "user_badges", where_clause)
@@ -173,5 +189,4 @@ class DataHandler:
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     self.basic_delete("user_badges", where_clause)
     return badge
-    
-    
+
