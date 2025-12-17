@@ -6,9 +6,10 @@ from env import get_user
 host = get_host()
 user = get_user()
 password = get_password()
+db_name = "bingo"
 
 
-def create_connection(db_name="pbp-bingo"):
+def create_connection():
   return SQLC.connect(
     host=host,
     user=user,
