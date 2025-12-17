@@ -1,4 +1,4 @@
-import mysql.connector as SQLC
+import pymysql.cursors
 from data.models.user import User
 from data.models.badge import Badge
 from data.models.genre import Genre
@@ -17,13 +17,15 @@ class DataHandler:
   def __init__(self):
     self.genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
 
-  def create_connection(self):
-    return SQLC.connect(
+  def create_connection():
+    connection = pymysql.connect(
       host=host,
       user=user,
-      passwd=password,
-      database=db_name
+      password=password,
+      database=db_name,
+      cursorclass=pymysql.cursors.DictCursor
     )
+    return connection
 
   def create_db(self):
     db = self.create_connection()

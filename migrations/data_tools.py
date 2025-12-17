@@ -1,4 +1,4 @@
-import mysql.connector as SQLC
+import pymysql.cursors
 from env import get_host
 from env import get_password
 from env import get_user
@@ -10,12 +10,14 @@ db_name = "bingo"
 
 
 def create_connection():
-  return SQLC.connect(
+  connection = pymysql.connect(
     host=host,
     user=user,
-    passwd=password,
-    database=db_name
+    password=password,
+    database=db_name,
+    cursorclass=pymysql.cursors.DictCursor
   )
+  return connection
 
 def create_table(name, columns=[("name", "VARCHAR(255)")]):
   db = create_connection()
