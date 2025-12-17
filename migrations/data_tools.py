@@ -56,4 +56,4 @@ def get_genre(name):
     basic_insert("genre", "(name)", f"('{name}')")
     genres = where_select("*", "genre", f"name = '{name}'")
   genre_data = genres[0]
-  return genre_data[0]
+  return genre_data
