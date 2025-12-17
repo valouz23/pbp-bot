@@ -145,5 +145,5 @@ for key in list_card_prompts.keys():
   genre_id = get_genre(key)
   i=1
   for desc in list_card_prompts[key]:
-    basic_insert("prompt", "(description, spot, genre_id)", f"(\"{desc}\", \"{i}\", \"{genre_id}\")")
+    basic_insert("prompt", "(description, spot, genre_id)", f"(\"{desc}\", \"{i}\", {genre_id})")
     i+=1
