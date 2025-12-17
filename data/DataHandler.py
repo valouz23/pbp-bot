@@ -16,7 +16,7 @@ class DataHandler:
   def __init__(self):
     self.genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
 
-  def create_connection(self, db_name="pbp-bingo"):
+  def create_connection(self, db_name="bingo"):
     return SQLC.connect(
       host=host,
       user=user,
@@ -27,7 +27,7 @@ class DataHandler:
   def create_db(self):
     db = self.create_connection()
     cursor = db.cursor()
-    cursor.execute("CREATE DATABASE pbp-bingo")
+    cursor.execute("CREATE DATABASE bingo")
     return cursor
   
   def create_table(self, name, columns=[("name", "VARCHAR(255)")]):
