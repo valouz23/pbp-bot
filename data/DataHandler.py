@@ -11,12 +11,13 @@ from env import get_user
 host = get_host()
 user = get_user()
 password = get_password()
+db_name="bingo"
 
 class DataHandler:
   def __init__(self):
     self.genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
 
-  def create_connection(self, db_name="bingo"):
+  def create_connection(self):
     return SQLC.connect(
       host=host,
       user=user,
