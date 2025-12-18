@@ -18,7 +18,7 @@ prev_emoji = "◀️"
 GH = GameHandler()
 genre_names = []
 for item in GH.genres:
-  genre_names.append(item[1])
+  genre_names.append(item["name"])
 
 channel_names = [
   "Main PB Board",
