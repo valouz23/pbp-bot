@@ -45,5 +45,5 @@ class Scraper:
       where_clause = f"author = '{author}' AND title = '{title}'"
       book_data = DH.where_select("*", "book", where_clause)
     book_data = book_data[0]
-    book = Book(book_data[0], book_data[1], book_data[2], book_data[3])
+    book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"])
     return book
