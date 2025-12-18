@@ -94,7 +94,7 @@ class DataHandler:
       self.basic_insert("user", "(name, pb_name)", f"('{name}', '{pb_name}')")
       users = self.where_select("*", "user", f"name = '{name}'")
     user_data = users[0]
-    user = User(user_data[0], user_data[1], user_data[2])
+    user = User(user_data["id"], user_data["name"], user_data["pb_name"])
     return user
 
   def get_user_prompts(self, user):
@@ -104,7 +104,7 @@ class DataHandler:
     for item in user_prompts_data:
       prompt_data = self.where_select("*", "prompt", f"id = '{item[2]}'")
       prompt_data = prompt_data[0]
-      prompt = Prompt(prompt_data[0], prompt_data[1], prompt_data[2], prompt_data[3])
+      prompt = Prompt(prompt_data["id"], prompt_data["description"], prompt_data["spot"], prompt_data["genre_id"])
       prompts.append(prompt)
     return prompts
 
@@ -116,7 +116,7 @@ class DataHandler:
       where_clause = f"id = '{item[2]}'"
       book_data = self.where_select("*", "book", where_clause)
       book_data = book_data[0]
-      book = Book(book_data[0], book_data[1], book_data[2], book_data[3])
+      book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"])
       books.append(book)
     return books
 
@@ -129,7 +129,7 @@ class DataHandler:
       badge_data = self.where_select("*", "badge", where_clause)
       if len(badge_data) != 0:
         badge_data = badge_data[0]
-        badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3], badge_data[4])
+        badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"])
         badges.append(badge)
     return(badges)
 
@@ -140,7 +140,7 @@ class DataHandler:
       self.basic_insert("genre", "(name)", f"('{name}')")
       genres = self.where_select("*", "genre", f"name = '{name}'")
     genre_data = genres[0]
-    genre = Genre(genre_data[0], genre_data[1])
+    genre = Genre(genre_data["id"], genre_data["name"])
     return genre
 
 
@@ -149,7 +149,7 @@ class DataHandler:
     prompts_data = self.where_select("*", "prompt", where_clause)
     prompts = []
     for item in prompts_data:
-      prompt = Prompt(item[0],item[1],item[2],item[3])
+      prompt = Prompt(item["id"], item["description"], item["spot"], item["genre_id"])
       prompts.append(prompt)
     return prompts
 
@@ -159,7 +159,7 @@ class DataHandler:
     prompt = None
     for item in prompts_data:
       if item[2] == spot:
-        prompt = Prompt(item[0],item[1],item[2],item[3])
+        prompt = Prompt(item["id"], item["description"], item["spot"], item["genre_id"])
     return prompt
 
 
@@ -169,14 +169,14 @@ class DataHandler:
       self.basic_insert("badge", "(name, discord_name)", f"('{name}', '')")
       badges = self.where_select("*", "badge", f"name = '{name}'")
     badge_data = badges[0]
-    badge = Badge(badge_data[0], badge_data[1], badge_data[2], badge_data[3], badge_data[4])
+    badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"])
     return badge
 
   def get_active_badges(self):
     badges_data = self.where_select("*", "badge", "is_active = 1")
     badges = []
-    for item in badges_data:
-      badge = Badge(item[0], item[1], item[2], item[3], item[4])
+    for badge_data in badges_data:
+      badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"])
       badges.append(badge)
     return(badges)
 
