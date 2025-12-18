@@ -348,18 +348,15 @@ async def tickbox(ctx, genre=commands.parameter(default="", description="Specify
     stay = True
     while time.time() < timeout and stay:
       response_msg = await wait_for_message(ctx)
-      try:
-        prompt_nb = int(response_msg)
-        print(prompt_nb)
-        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-        else:
-          message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
-          await ctx.send(message)
-          await GH.check_every_genre_badge(ctx, ctx.author.name)
-      except Exception:
-        print(Exception)
-        stay = False
+      prompt_nb = int(response_msg)
+      print(prompt_nb)
+      if prompt_nb < 0 or prompt_nb > nb_total_prompts:
+        await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
+      else:
+        message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
+        await ctx.send(message)
+        await GH.check_every_genre_badge(ctx, ctx.author.name)
+
     GH.give_testing_badge(ctx.author.name)
 
 @bot.command(help="Uncheck a bingo box", aliases=["u"])
@@ -385,15 +382,12 @@ async def untickbox(ctx, genre=commands.parameter(default="", description="Speci
     stay = True
     while time.time() < timeout and stay:
       response_msg = await wait_for_message(ctx)
-      try:
-        prompt_nb = int(response_msg)
-        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-        else:
-          message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
-          await ctx.send(message)
-      except Exception:
-        stay = False
+      prompt_nb = int(response_msg)
+      if prompt_nb < 0 or prompt_nb > nb_total_prompts:
+        await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
+      else:
+        message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
+        await ctx.send(message)
     GH.give_testing_badge(ctx.author.name)
 
 
