@@ -102,7 +102,8 @@ class DataHandler:
     user_prompts_data = self.where_select("*", "user_prompts", where_clause)
     prompts = []
     for item in user_prompts_data:
-      prompt_data = self.where_select("*", "prompt", f"id = '{item[2]}'")
+      prompt_id = item['prompt_id']
+      prompt_data = self.where_select("*", "prompt", f"id = '{prompt_id}'")
       prompt_data = prompt_data[0]
       prompt = Prompt(prompt_data["id"], prompt_data["description"], prompt_data["spot"], prompt_data["genre_id"])
       prompts.append(prompt)
@@ -113,7 +114,8 @@ class DataHandler:
     books_data = self.where_select("*", "user_books", where_clause)
     books = []
     for item in books_data:
-      where_clause = f"id = '{item[2]}'"
+      book_id = item["book_id"]
+      where_clause = f"id = '{book_id}'"
       book_data = self.where_select("*", "book", where_clause)
       book_data = book_data[0]
       book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"])
