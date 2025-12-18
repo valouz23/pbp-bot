@@ -401,7 +401,7 @@ class GameHandler:
       if item["name"] == "main":
         genres_without_main.remove(item)
     for genre in genres_without_main:
-      if genre[0] not in genre_ids_from_prompts:
+      if genre["id"] not in genre_ids_from_prompts:
         return
     DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
     await ctx.send(f"Congratulations ! You've won the {badge.discord_name} badge for checking a box in every genre !")    
