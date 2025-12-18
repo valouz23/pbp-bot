@@ -358,6 +358,7 @@ async def tickbox(ctx, genre=commands.parameter(default="", description="Specify
           await ctx.send(message)
           await GH.check_every_genre_badge(ctx, ctx.author.name)
       except Exception:
+        print(Exception)
         stay = False
     GH.give_testing_badge(ctx.author.name)
 
