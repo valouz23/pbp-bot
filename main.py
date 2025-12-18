@@ -350,6 +350,7 @@ async def tickbox(ctx, genre=commands.parameter(default="", description="Specify
       response_msg = await wait_for_message(ctx)
       try:
         prompt_nb = int(response_msg)
+        print(prompt_nb)
         if prompt_nb < 0 or prompt_nb > nb_total_prompts:
           await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
         else:
