@@ -125,7 +125,8 @@ class DataHandler:
     user_badges_data = self.where_select("*", "user_badges", where_clause)
     badges = []
     for item in user_badges_data:
-      where_clause = f"id = '{item["genre_id"]}'"
+      genre_id = item["genre_id"]
+      where_clause = f"id = '{genre_id}'"
       badge_data = self.where_select("*", "badge", where_clause)
       if len(badge_data) != 0:
         badge_data = badge_data[0]
