@@ -125,7 +125,7 @@ class DataHandler:
     user_badges_data = self.where_select("*", "user_badges", where_clause)
     badges = []
     for item in user_badges_data:
-      where_clause = f"id = '{item[2]}'"
+      where_clause = f"id = '{item["genre_id"]}'"
       badge_data = self.where_select("*", "badge", where_clause)
       if len(badge_data) != 0:
         badge_data = badge_data[0]
@@ -158,7 +158,7 @@ class DataHandler:
     prompts_data = self.where_select("*", "prompt", where_clause)
     prompt = None
     for item in prompts_data:
-      if item[2] == spot:
+      if item["spot"] == spot:
         prompt = Prompt(item["id"], item["description"], item["spot"], item["genre_id"])
     return prompt
 
