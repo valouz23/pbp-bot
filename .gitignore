@@ -2,3 +2,4 @@ data/*.json
 env.py
 *.pyc
 */pycache/*
+requirements.txt
