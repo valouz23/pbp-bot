@@ -347,7 +347,8 @@ async def tick(ctx, genre=commands.parameter(default="", description="Specify th
     return
   try:
     stay = False
-    if genre not in genre_names:
+    print(genre)
+    if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":
         timeout = time.time() + 60*1
