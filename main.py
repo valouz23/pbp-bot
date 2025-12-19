@@ -100,10 +100,10 @@ async def hello(ctx):
   except asyncio.TimeoutError:
     await ctx.send("You didn't respond in time")
 
-@bot.command(help="For developing purposes")
-async def test(ctx):
-  if channel_is_not_okay(ctx):
-    return
+# @bot.command(help="For developing purposes")
+# async def test(ctx):
+#   if channel_is_not_okay(ctx):
+#     return
 
 @bot.command(help="Only for goosie ;)")
 async def goosie(ctx, user: discord.Member=None):
@@ -133,7 +133,7 @@ async def rules(ctx):
 @bot.command(help="Get suggestions of pb lists and quests", aliases=["s"])
 async def suggestions(ctx):
   genre = get_genre_from_channel(ctx)
-  await ctx.send("Command coming soon ! Actually, I'm not sure how to do this one, and how you'd like to use it, so if you have suggestions, please do tell")
+  await ctx.send("Suggestions command is coming soon ! Actually, I'm not sure how to do this one, and how you'd like to use it, so if you have suggestions, please do tell")
 
 @bot.command(help="Get explanation on what badge is what", aliases=["ba"])
 async def badges(ctx):
@@ -143,7 +143,7 @@ async def badges(ctx):
     message_content += f"{badge.discord_name} {badge.description}\n"
   await ctx.send(message_content)
 
-@bot.command(help="Get bingo infos on a user", aliases=["i"])
+@bot.command(help="Get bingo infos on a user (you can tag a specific user after the command. By default you get yourself)", aliases=["i"])
 async def info(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want infos on. Default is you")):
   if channel_is_not_okay(ctx):
     return
@@ -151,16 +151,16 @@ async def info(ctx, user: discord.Member=commands.parameter(default=None, descri
     user = ctx.author.name
   user_name = str(user)
   (bingo_badges, special_badges) = GH.get_user_badges(user_name)
-  message_content = f"Here are the bingo badges won by {user_name} :\n"
+  message_content = f"Here are the bingo badges won by **{user_name}** :\n"
   for badge in bingo_badges:
     message_content += f" {badge.discord_name} "
   message_content += f"\n\nHere are their super special squirrel badges :\n"
   for badge in special_badges:
     message_content += f" {badge.discord_name} "
-  message_content += f"\n\nIf you want more infos specific to bingo cards, use **!cardinfos**.\nIf you want infos on books read, use **!books**.\nIf you want explanations on the badges' significance, use **!badges**"
+  message_content += f"\n\nIf you want more infos specific to bingo cards, use **!cardinfo**.\nIf you want infos on books read, use **!books**.\nIf you want explanations on the badges' significance, use **!badges**"
   await ctx.send(message_content)
 
-@bot.command(help="Get bingo card infos of a user", aliases=["ci"])
+@bot.command(help="Get bingo card infos of a user (you can tag a specific user after the command. By default you get yourself)", aliases=["ci"])
 async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want infos on. Default is you")):
   if channel_is_not_okay(ctx):
     return
@@ -194,7 +194,7 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
     message_content = GH.get_card_info(user_name, genre)
     message = await ctx.send(message_content)
 
-@bot.command(help="Get books a user has read", aliases=["bo"])
+@bot.command(help="Get books a user has read (you can tag a specific user after the command. By default you get yourself)", aliases=["bo"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="Tag the user you want books of. Default is you")):
   if channel_is_not_okay(ctx):
     return
@@ -207,7 +207,7 @@ async def books(ctx, user: discord.Member=commands.parameter(default=None, descr
   books = GH.get_user_books(user_name)
 
   page_nb = 1
-  nb_total_pages = math.ceil(len(books)/nb_books_per_page)
+  nb_total_pages = max(math.ceil(len(books)/nb_books_per_page), 1)
   message = ""
   first_item = 0
   while time.time() < timeout:
@@ -230,177 +230,209 @@ async def books(ctx, user: discord.Member=commands.parameter(default=None, descr
     else:
       if emoji_reaction == next_emoji:
         page_nb += 1
-    await message.remove_reaction(next_emoji, ctx.author)
-    await message.remove_reaction(prev_emoji, ctx.author)
     page_nb = page_nb%nb_total_pages
     if page_nb == 0:
       page_nb = nb_total_pages
+    await message.remove_reaction(next_emoji, ctx.author)
+    await message.remove_reaction(prev_emoji, ctx.author)
 
 
-@bot.command(help="Declare you've made a bingo", aliases=["bi"])
+@bot.command(help="Declare you've made a bingo (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["bi"])
 async def bingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
   if channel_is_not_okay(ctx):
     return
-  if genre not in genre_names:
-    genre = get_genre_from_channel(ctx)
-    stay = False
-    if genre == "":
-      timeout = time.time() + 60*1
-      stay = True
-      await GH.ask_genre(ctx)
-      while time.time() < timeout and stay:
-        genre_emoji = await wait_for_reaction(ctx)
-        for key in GH.genre_react_emojis:
-          if GH.genre_react_emojis[key] == str(genre_emoji):
-            genre = key
-            stay = False
-  if not stay:
-    message = GH.save_bingo(ctx.author.name, genre, "bingo")
-    await ctx.send(message)
-    GH.give_testing_badge(ctx.author.name)
+  try:
+    if genre not in genre_names:
+      genre = get_genre_from_channel(ctx)
+      stay = False
+      if genre == "":
+        timeout = time.time() + 60*1
+        stay = True
+        await GH.ask_genre(ctx)
+        while time.time() < timeout and stay:
+          genre_emoji = await wait_for_reaction(ctx)
+          for key in GH.genre_react_emojis:
+            if GH.genre_react_emojis[key] == str(genre_emoji):
+              genre = key
+              stay = False
+    if not stay:
+      message = GH.save_bingo(ctx.author.name, genre, "bingo")
+      await ctx.send(message)
+      GH.give_testing_badge(ctx.author.name)
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your bingo command, please try again. If the issue persists, contact Valouz.")
 
-@bot.command(help="Cancel the bingo you've declared", aliases=["cb"])
+@bot.command(help="Cancel the bingo you've declared (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["cb"])
 async def cancelbingo(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
   if channel_is_not_okay(ctx):
     return
-  if genre not in genre_names:
-    genre = get_genre_from_channel(ctx)
-    stay = False
-    if genre == "":
-      timeout = time.time() + 60*1
-      stay = True
-      await GH.ask_genre(ctx)
-      while time.time() < timeout and stay:
-        genre_emoji = await wait_for_reaction(ctx)
-        for key in GH.genre_react_emojis:
-          if GH.genre_react_emojis[key] == str(genre_emoji):
-            genre = key
-            stay = False
-  if not stay:
-    message = GH.cancel_bingo(ctx.author.name, genre, "bingo")
-    await ctx.send(message)
-    GH.give_testing_badge(ctx.author.name)
+  try:
+    if genre not in genre_names:
+      genre = get_genre_from_channel(ctx)
+      stay = False
+      if genre == "":
+        timeout = time.time() + 60*1
+        stay = True
+        await GH.ask_genre(ctx)
+        while time.time() < timeout and stay:
+          genre_emoji = await wait_for_reaction(ctx)
+          for key in GH.genre_react_emojis:
+            if GH.genre_react_emojis[key] == str(genre_emoji):
+              genre = key
+              stay = False
+    if not stay:
+      message = GH.cancel_bingo(ctx.author.name, genre, "bingo")
+      await ctx.send(message)
+      GH.give_testing_badge(ctx.author.name)
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your cancelbingo command, please try again. If the issue persists, contact Valouz.")
 
-@bot.command(help="Declare you've fully checked a card", aliases=["f"])
+@bot.command(help="Declare you've fully ticked a card (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["f"])
 async def fullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
-  if channel_is_not_okay(ctx):
-    return
-  if genre not in genre_names:
-    genre = get_genre_from_channel(ctx)
-    stay = False
-    if genre == "":
-      timeout = time.time() + 60*1
-      stay = True
-      await GH.ask_genre(ctx)
-      while time.time() < timeout and stay:
-        genre_emoji = await wait_for_reaction(ctx)
-        for key in GH.genre_react_emojis:
-          if GH.genre_react_emojis[key] == str(genre_emoji):
-            genre = key
-            stay = False
-  if not stay:
-    message = GH.save_bingo(ctx.author.name, genre, "fullcard")
-    await ctx.send(message)
-    GH.give_testing_badge(ctx.author.name)
+  try:
+    if channel_is_not_okay(ctx):
+      return
+    if genre not in genre_names:
+      genre = get_genre_from_channel(ctx)
+      stay = False
+      if genre == "":
+        timeout = time.time() + 60*1
+        stay = True
+        await GH.ask_genre(ctx)
+        while time.time() < timeout and stay:
+          genre_emoji = await wait_for_reaction(ctx)
+          for key in GH.genre_react_emojis:
+            if GH.genre_react_emojis[key] == str(genre_emoji):
+              genre = key
+              stay = False
+    if not stay:
+      message = GH.save_bingo(ctx.author.name, genre, "fullcard")
+      await ctx.send(message)
+      GH.give_testing_badge(ctx.author.name)
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your fullcard command, please try again. If the issue persists, contact Valouz.")
 
-@bot.command(help="Cancel the card you've fully checked", aliases=["cf"])
+@bot.command(help="Cancel the card you've fully ticked (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["cf"])
 async def cancelfullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
+  try:
+    if channel_is_not_okay(ctx):
+      return
+    if genre not in genre_names:
+      genre = get_genre_from_channel(ctx)
+      stay = False
+      if genre == "":
+        timeout = time.time() + 60*1
+        stay = True
+        await GH.ask_genre(ctx)
+        while time.time() < timeout and stay:
+          genre_emoji = await wait_for_reaction(ctx)
+          for key in GH.genre_react_emojis:
+            if GH.genre_react_emojis[key] == str(genre_emoji):
+              genre = key
+              stay = False
+    if not stay:
+      message = GH.cancel_bingo(ctx.author.name, genre, "fullcard")
+      await ctx.send(message)
+      GH.give_testing_badge(ctx.author.name)
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your cancelfullcard command, please try again. If the issue persists, contact Valouz.")
+
+@bot.command(help="Tick a bingo box (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["t"])
+async def tick(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to tick a box")):
   if channel_is_not_okay(ctx):
     return
-  if genre not in genre_names:
-    genre = get_genre_from_channel(ctx)
+  try:
     stay = False
-    if genre == "":
+    if genre not in genre_names:
+      genre = get_genre_from_channel(ctx)
+      if genre == "":
+        timeout = time.time() + 60*1
+        stay = True
+        await GH.ask_genre(ctx)
+        while time.time() < timeout and stay:
+          genre_emoji = await wait_for_reaction(ctx)
+          for key in GH.genre_react_emojis:
+            if GH.genre_react_emojis[key] == str(genre_emoji):
+              genre = key
+              stay = False
+    if not stay:
+      nb_total_prompts = await GH.ask_which_prompt(ctx, genre)
       timeout = time.time() + 60*1
       stay = True
-      await GH.ask_genre(ctx)
       while time.time() < timeout and stay:
-        genre_emoji = await wait_for_reaction(ctx)
-        for key in GH.genre_react_emojis:
-          if GH.genre_react_emojis[key] == str(genre_emoji):
-            genre = key
-            stay = False
-  if not stay:
-    message = GH.cancel_bingo(ctx.author.name, genre, "fullcard")
-    await ctx.send(message)
-    GH.give_testing_badge(ctx.author.name)
+        response_msg = await wait_for_message(ctx)
+        prompt_nb = int(response_msg)
+        print(prompt_nb)
+        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
+          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
+        else:
+          message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
+          await ctx.send(message)
+          await GH.check_every_genre_badge(ctx, ctx.author.name)
+      GH.check_has_bingo(ctx.author.name, genre)
+      GH.give_testing_badge(ctx.author.name)
+  except ValueError as v:
+    print(v)
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your tickbox command, please try again. If the issue persists, contact Valouz.")
 
-@bot.command(help="Check a bingo box", aliases=["t"])
-async def tickbox(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to tick a box")):
-  if channel_is_not_okay(ctx):
-    return
-  stay = False
-  if genre not in genre_names:
-    genre = get_genre_from_channel(ctx)
-    if genre == "":
+@bot.command(help="Untick bingo box (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["u"])
+async def untick(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to untick a box")):
+  try:
+    if channel_is_not_okay(ctx):
+      return
+    stay = False
+    if genre not in genre_names:
+      genre = get_genre_from_channel(ctx)
+      if genre == "":
+        timeout = time.time() + 60*1
+        stay = True
+        await GH.ask_genre(ctx)
+        while time.time() < timeout and stay:
+          genre_emoji = await wait_for_reaction(ctx)
+          for key in GH.genre_react_emojis:
+            if GH.genre_react_emojis[key] == str(genre_emoji):
+              genre = key
+              stay = False
+    if not stay:
+      nb_total_prompts = await GH.ask_which_prompt(ctx, genre)
       timeout = time.time() + 60*1
       stay = True
-      await GH.ask_genre(ctx)
       while time.time() < timeout and stay:
-        genre_emoji = await wait_for_reaction(ctx)
-        for key in GH.genre_react_emojis:
-          if GH.genre_react_emojis[key] == str(genre_emoji):
-            genre = key
-            stay = False
-  if not stay:
-    nb_total_prompts = await GH.ask_which_prompt(ctx, genre)
-    timeout = time.time() + 60*1
-    stay = True
-    while time.time() < timeout and stay:
-      response_msg = await wait_for_message(ctx)
-      prompt_nb = int(response_msg)
-      print(prompt_nb)
-      if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-        await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-      else:
-        message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
-        await ctx.send(message)
-        await GH.check_every_genre_badge(ctx, ctx.author.name)
-
-    GH.give_testing_badge(ctx.author.name)
-
-@bot.command(help="Uncheck a bingo box", aliases=["u"])
-async def untickbox(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to untick a box")):
-  if channel_is_not_okay(ctx):
-    return
-  stay = False
-  if genre not in genre_names:
-    genre = get_genre_from_channel(ctx)
-    if genre == "":
-      timeout = time.time() + 60*1
-      stay = True
-      await GH.ask_genre(ctx)
-      while time.time() < timeout and stay:
-        genre_emoji = await wait_for_reaction(ctx)
-        for key in GH.genre_react_emojis:
-          if GH.genre_react_emojis[key] == str(genre_emoji):
-            genre = key
-            stay = False
-  if not stay:
-    nb_total_prompts = await GH.ask_which_prompt(ctx, genre)
-    timeout = time.time() + 60*1
-    stay = True
-    while time.time() < timeout and stay:
-      response_msg = await wait_for_message(ctx)
-      prompt_nb = int(response_msg)
-      if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-        await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-      else:
-        message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
-        await ctx.send(message)
-    GH.give_testing_badge(ctx.author.name)
+        response_msg = await wait_for_message(ctx)
+        prompt_nb = int(response_msg)
+        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
+          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
+        else:
+          message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
+          await ctx.send(message)
+      GH.give_testing_badge(ctx.author.name)
+  except ValueError as v:
+    print(v)
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your untick command, please try again. If the issue persists, contact Valouz.")
 
 
-@bot.command(help="Import your reading progress from PB", aliases=["p"])
+@bot.command(help="Import your reading progress from PB (if you're using it for the first time, you need to mention your pb username so it knows where to import from)", aliases=["p"])
 async def pbimport(ctx, username=commands.parameter(default="", description="Give you PB username")): 
-  if channel_is_not_okay(ctx):
-    return
-  await ctx.send("No problem ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
-  user_name = ctx.author.name
-  res = await GH.import_books(user_name, username)
-  await ctx.send(res[0])
-  await GH.check_books_read_badge(ctx, user_name, res[1])
-  GH.give_testing_badge(user_name)
+  try:
+    if channel_is_not_okay(ctx):
+      return
+    user_name = ctx.author.name
+    await ctx.send(f"No problem **{user_name}** ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
+    res = await GH.import_books(user_name, username)
+    await ctx.send(res[0])
+    await GH.check_books_read_badge(ctx, user_name, res[1])
+    GH.give_testing_badge(user_name)
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
 
 
 

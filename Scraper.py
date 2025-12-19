@@ -3,39 +3,45 @@ from bs4 import BeautifulSoup
 from data.DataHandler import DataHandler
 import json
 from data.models.book import Book
+import aiohttp
 
 DH = DataHandler()
 
 class Scraper:
   async def get_books_of_user_and_save_them(self, username):
     books = []
-    res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/yearly_goal?username={username}&page=1")
-    data = json.loads(res.content.decode('utf-8'))
-    if data == {'error': 'User not found'}:
-      return []
-    read_instances = data['reading_instances']
-    total_pages = data['total_pages']
-    for i in range(2, total_pages +1):
-      res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/yearly_goal?username={username}&page={i}")
-      data = json.loads(res.content.decode('utf-8'))
-      read_instances += data['reading_instances']
-    
-    for item in read_instances:
-      uuid = item["book"]["uuid"]
-      book_info = await self.get_book_info(uuid)
-      book = await self.save_book(book_info[0], book_info[1], book_info[2])
-      books.append(book)
+    async with aiohttp.ClientSession() as session:
+      async with session.get(f"https://prod-pagebound-api.onrender.com/api/v1/yearly_goal?username={username}&page=1") as res:
+        if res.status == 200:
+          data = await res.json()
+          if data == {'error': 'User not found'}:
+            return []
+          read_instances = data['reading_instances']
+          total_pages = data['total_pages']
+          for i in range(2, total_pages +1):
+            async with session.get(f"https://prod-pagebound-api.onrender.com/api/v1/yearly_goal?username={username}&page=1") as res:
+              data = await res.json()
+              read_instances += data['reading_instances']
 
-    return books
+          for item in read_instances:
+            uuid = item["book"]["uuid"]
+            book_info = await self.get_book_info(uuid)
+            book = await self.save_book(book_info[0], book_info[1], book_info[2])
+            books.append(book)
+
+          return books
 
   async def get_book_info(self, book_uuid):
-    res = requests.get('https://prod-pagebound-api.onrender.com/api/v1/books/' + book_uuid)
-    data = json.loads(res.content.decode('utf-8'))
-    data = data["book"]
-    title = data["title"].replace("'", "\\\'")
-    author = data["author_name"].replace("'", "\\\'")
-    year = data["pub_year"]
-    return(title, author, year)
+    async with aiohttp.ClientSession() as session:
+      async with session.get('https://prod-pagebound-api.onrender.com/api/v1/books/' + book_uuid) as res:
+        if res.status == 200:
+          data = await res.json()
+          print(data["title"])
+          data = data["book"]
+          title = data["title"].replace("'", "\\\'")
+          author = data["author_name"].replace("'", "\\\'")
+          year = data["pub_year"]
+          return(title, author, year)
 
   async def save_book(self, title, author, year):
     where_clause = f"author = '{author}' AND title = '{title}'"
