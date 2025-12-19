@@ -95,7 +95,7 @@ list_card_prompts = {
     "Science",
     "True Crime"
   ],
-  "retellings": [
+  "retelling": [
     "Frankenstein",
     "Greek Myth",
     "Snow White",
