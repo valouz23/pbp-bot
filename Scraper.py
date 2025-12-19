@@ -32,11 +32,11 @@ class Scraper:
           return books
 
   async def get_book_info(self, book_uuid):
+    # print(f"getting book {book_uuid}")
     async with aiohttp.ClientSession() as session:
       async with session.get('https://prod-pagebound-api.onrender.com/api/v1/books/' + book_uuid) as res:
         if res.status == 200:
           data = await res.json()
-          print(data["title"])
           data = data["book"]
           title = data["title"].replace("'", "\\\'")
           author = data["author_name"].replace("'", "\\\'")
@@ -44,6 +44,7 @@ class Scraper:
           return(title, author, year)
 
   async def save_book(self, title, author, year):
+    # print(f"saving {title}")
     where_clause = f"author = '{author}' AND title = '{title}'"
     book_data = DH.where_select("*", "book", where_clause)
     if len(book_data)==0:
