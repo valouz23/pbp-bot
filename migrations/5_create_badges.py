@@ -19,6 +19,8 @@ badges = [
   ("retelling_fullcard", ":fairy: :sparkles:", 1, "Ticking everything on the retelling board"),
   ("romance_bingo", ":anatomical_heart:", 1, "Get bingo on the romance board"),
   ("romance_fullcard", ":anatomical_heart: :sparkles:", 1, "Ticking everything on the romance board"),
+  ("sci-fi_bingo", ":space_invader:", 1, "Get bingo on the smut board"),
+  ("sci-fi_fullcard", ":space_invader: :sparkles:", 1, "Ticking everything on the smut board"),
   ("smut_bingo", ":peach:", 1, "Get bingo on the smut board"),
   ("smut_fullcard", ":peach: :sparkles:", 1, "Ticking everything on the smut board"),
   ("testing", ":test_tube:", 0, "Helped with beta testing the bot"),
