@@ -387,7 +387,7 @@ async def untick(ctx, genre=commands.parameter(default="", description="Specify 
     if channel_is_not_okay(ctx):
       return
     stay = False
-    if genre not in genre_names:
+    if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":
         timeout = time.time() + 60*1
