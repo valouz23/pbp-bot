@@ -64,7 +64,7 @@ def get_genre_from_channel(ctx):
     case "Smut Genre Bingo Board":
       return "smut"
     case _:
-      return None
+      return ""
 
 async def wait_for_message(ctx):
   def check(msg):
