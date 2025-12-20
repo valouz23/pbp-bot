@@ -64,7 +64,7 @@ def get_genre_from_channel(ctx):
     case "Smut Genre Bingo Board":
       return "smut"
     case _:
-      return ""
+      return None
 
 async def wait_for_message(ctx):
   def check(msg):
@@ -243,7 +243,7 @@ async def bingo(ctx, genre=commands.parameter(default="", description="Specify t
     return
   try:
     stay = False
-    if genre not in genre_names:
+    if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":
         timeout = time.time() + 60*1
@@ -269,7 +269,7 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="Spe
     return
   try:
     stay = False
-    if genre not in genre_names:
+    if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":
         timeout = time.time() + 60*1
@@ -295,7 +295,7 @@ async def fullcard(ctx, genre=commands.parameter(default="", description="Specif
     return
   try:
     stay = False
-    if genre not in genre_names:
+    if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":
         timeout = time.time() + 60*1
@@ -321,7 +321,7 @@ async def cancelfullcard(ctx, genre=commands.parameter(default="", description="
     return
   try:
     stay = False
-    if genre not in genre_names:
+    if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":
         timeout = time.time() + 60*1
