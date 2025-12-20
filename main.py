@@ -242,9 +242,9 @@ async def bingo(ctx, genre=commands.parameter(default="", description="Specify t
   if channel_is_not_okay(ctx):
     return
   try:
+    stay = False
     if genre not in genre_names:
       genre = get_genre_from_channel(ctx)
-      stay = False
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
@@ -268,9 +268,9 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="Spe
   if channel_is_not_okay(ctx):
     return
   try:
+    stay = False
     if genre not in genre_names:
       genre = get_genre_from_channel(ctx)
-      stay = False
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
@@ -291,12 +291,12 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="Spe
 
 @bot.command(help="Declare you've fully ticked a card (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["f"])
 async def fullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you got bingo")):
+  if channel_is_not_okay(ctx):
+    return
   try:
-    if channel_is_not_okay(ctx):
-      return
+    stay = False
     if genre not in genre_names:
       genre = get_genre_from_channel(ctx)
-      stay = False
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
@@ -317,12 +317,12 @@ async def fullcard(ctx, genre=commands.parameter(default="", description="Specif
 
 @bot.command(help="Cancel the card you've fully ticked (you can mention a specific board after the command. It'll ask you what type if you don't)", aliases=["cf"])
 async def cancelfullcard(ctx, genre=commands.parameter(default="", description="Specify the genre in which you want to cancel bingo")):
+  if channel_is_not_okay(ctx):
+    return
   try:
-    if channel_is_not_okay(ctx):
-      return
+    stay = False
     if genre not in genre_names:
       genre = get_genre_from_channel(ctx)
-      stay = False
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
