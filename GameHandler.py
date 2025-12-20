@@ -391,6 +391,8 @@ class GameHandler:
     for item in genres_without_main:
       if item["name"] == "main":
         genres_without_main.remove(item)
+      if item["name"] == "":
+        genres_without_main.remove(item)
     for genre in genres_without_main:
       if genre["id"] not in genre_ids_from_prompts:
         return
