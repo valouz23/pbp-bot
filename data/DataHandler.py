@@ -165,6 +165,12 @@ class DataHandler:
         prompt = Prompt(item["id"], item["description"], item["spot"], item["genre_id"])
     return prompt
 
+  def user_read_book(self, user_id, book_id):
+    where_clause = f"user_id = {user_id} AND book_id = {book_id}"
+    has_read = self.where_select("*", "user_books", where_clause)
+    if len(has_read) == 0:
+      self.basic_insert("user_books", "(user_id, book_id)", f"('{user_id}','{book_id}')")
+
 
   def get_badge(self, name):
     badges = self.where_select("*", "badge", f"name = '{name}'")
