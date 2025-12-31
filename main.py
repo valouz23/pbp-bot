@@ -108,7 +108,7 @@ async def hello(ctx):
 @bot.command(help="Only for goosie ;)")
 async def goosie(ctx, user: discord.Member=None):
   if ctx.author.name != "seriousgoosie":
-    await ctx.send("...You're not Goosie... :eyes_sus:")
+    await ctx.send(f"...You're not Goosie... <:eyes_sus:1451176065673203774>")
     return
   if user == None:
     await ctx.send("Goosie, you need to tag a user you know, how else will I know ?")
