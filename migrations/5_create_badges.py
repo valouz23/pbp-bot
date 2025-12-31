@@ -25,7 +25,7 @@ badges = [
   ("smut_fullcard", ":peach: :sparkles:", 1, "Ticking everything on the smut board"),
   ("testing", ":test_tube:", 0, "Helped with beta testing the bot"),
   ("sparkly_testing", ":lab_coat:", 0, "Helped with designing the bot"),
-  ("every_genre", ":art:", 1, "Read from evey mini genre board"),
+  ("every_genre", ":art:", 1, "Read from every mini genre board"),
   ("goosie_coffee", ":coffee:", 0, "Bought Goosie a coffee"),
   ("ruby_read", ":heart:", 1, "Read more than a 100 books"),
   ("sapphire_read", ":blue_heart:", 1, "Read more than 50 books"),

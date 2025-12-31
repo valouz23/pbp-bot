@@ -19,16 +19,14 @@ class Scraper:
           read_instances = data['reading_instances']
           total_pages = data['total_pages']
           for i in range(2, total_pages +1):
-            async with session.get(f"https://prod-pagebound-api.onrender.com/api/v1/yearly_goal?username={username}&page=1") as res:
+            async with session.get(f"https://prod-pagebound-api.onrender.com/api/v1/yearly_goal?username={username}&page={i}") as res:
               data = await res.json()
               read_instances += data['reading_instances']
-
           for item in read_instances:
             uuid = item["book"]["uuid"]
             book_info = await self.get_book_info(uuid)
             book = await self.save_book(book_info[0], book_info[1], book_info[2])
             books.append(book)
-
           return books
 
   async def get_book_info(self, book_uuid):
