@@ -312,7 +312,7 @@ class GameHandler:
           DH.basic_delete("user_books", where_clause)
       for book in books:
         if book not in already_stored_data:
-          DH.basic_insert("user_books", "(user_id, book_id)", f"('{user.id}','{book.id}')")
+          DH.user_read_book(user.id, book.id)
       message = f"Yay I got all the info for **{username}** ! Check out the list of books you've read this year !"
     return(message, len(books))
 
