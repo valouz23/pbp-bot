@@ -1,4 +1,5 @@
 import math
+from datetime import datetime
 from data.DataHandler import DataHandler
 from Scraper import Scraper
 
@@ -199,8 +200,6 @@ class GameHandler:
       message = f"Okay **{username}**, your {badge.discord_name} {genre.name} {type_bingo} has been cancelled :)"
     return message
 
-  def check_has_bingo(self, username, genrename):
-    return
 
   def has_prompt(self, user, prompt):
     user_prompts = DH.where_select("*", "user_prompts", f"user_id = '{user.id}' AND prompt_id = '{prompt.id}'")
@@ -271,6 +270,20 @@ class GameHandler:
     else:
       badge = DH.get_badge("testing")
     DH.give_badge_to_user(user, badge)
+
+  def give_participation_badge(self, username):
+    user = DH.get_user(username)
+    current_time = datetime.today().strftime('%Y-%m-%d')
+    end_first_quarter = '2026-05-01'
+    end_second_quarter = '2026-09-01'
+    if current_time < end_first_quarter:
+        badge = DH.get_badge("first_quarter_participation")
+    else:
+      if current_time < end_second_quarter:
+        badge = DH.get_badge("second_quarter_participation")
+      else:
+        badge = DH.get_badge("third_quarter_participation")
+    return DH.give_badge_to_user(user, badge)
 
   def bought_goosie_coffee(self, username):
     user = DH.get_user(username)
