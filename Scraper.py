@@ -27,7 +27,11 @@ class Scraper:
             book_info = await self.get_book_info(uuid)
             book = await self.save_book(book_info[0], book_info[1], book_info[2])
             books.append(book)
-          return books
+          res = []
+          for item in books:
+            if item not in res:
+              res.append(item)
+          return res
 
   async def get_book_info(self, book_uuid):
     # print(f"getting book {book_uuid}")
