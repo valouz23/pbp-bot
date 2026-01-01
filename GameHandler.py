@@ -304,7 +304,8 @@ class GameHandler:
         pb_name = user.pb_name
         books = await Scraper.get_books_of_user_and_save_them(pb_name)
       if books == []:
-        return(f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help.")
+        message = f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help."
+        return(message, 0)
       already_stored_data = DH.get_user_books(user)
       for book in already_stored_data:
         if book not in books:
