@@ -314,7 +314,7 @@ class GameHandler:
       for book in books:
         if book not in already_stored_data:
           DH.user_read_book(user.id, book.id)
-      message = f"Yay I got all the info for **{username}** ! Check out the list of books you've read this year !"
+      message = f"Yay I got all the info for **{username}** ! You can check out the list of books you've read this year with the command !books"
     return(message, len(books))
 
   async def ask_genre(self, ctx):
