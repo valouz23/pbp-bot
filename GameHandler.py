@@ -225,14 +225,23 @@ class GameHandler:
     genre = DH.get_genre(genrename)
     prompts = DH.get_prompts(genre)
     user = DH.get_user(username)
-    message_content = f"Here are the state of {user.name}'s {self.genre_react_emojis[genre.name]} {genre.name} card :\n"
+    image_line_file_name = ["", "", "", "", ""]
+    if genrename == "main":
+      modulo = 5
+    else:
+      modulo = 3
+    # message_content = f"Here are the state of {user.name}'s {self.genre_react_emojis[genre.name]} {genre.name} card :\n"
     for prompt in prompts:
+      line = (prompt.spot-1)//modulo
       if self.has_prompt(user, prompt):
-        message_content += f"{x_emoji} "
+        image_line_file_name[line] += "1"
+        # message_content += f"{x_emoji} "
       else:
-        message_content += f"{o_emoji} "
-      message_content += f"{prompt.description}\n"
-    return message_content
+        image_line_file_name[line] += "0"
+      #   message_content += f"{o_emoji} "
+      # message_content += f"{prompt.description}\n"
+    # return message_content
+    return image_line_file_name
 
   def get_user_badges(self, username):
     user = DH.get_user(username)
@@ -314,7 +323,7 @@ class GameHandler:
       for book in books:
         if book not in already_stored_data:
           DH.user_read_book(user.id, book.id)
-      message = f"Yay I got all the info for **{username}** ! You can check out the list of books you've read this year with the command !books"
+      message = f"Yay I got all the info for **{username}** ! You can check out the list of books you've read this year with the command **!books**"
     return(message, len(books))
 
   async def ask_genre(self, ctx):

@@ -181,19 +181,25 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
           stay = False
     if not stay:
       timeout = time.time() + 60*2
-      message_content = GH.get_card_info(user_name, genre)
-      message = await ctx.send(message_content)
+      lines = GH.get_card_info(user_name, genre)
+      for i in range(len(lines)):
+        filename = f"./images/boards/stamped/{genre}/{i+1}/{genre}_{i+1}_{lines[i]}.png"
+        await ctx.send(file=discord.File(filename))
       def check(reaction, user):
         return user == ctx.author
       while time.time() < timeout :
         reaction = await bot.wait_for("reaction_add", check=check)
         emoji_reaction = str(reaction[0])
         genre = GH.check_genre_emoji(emoji_reaction)
-        message_content = GH.get_card_info(user_name, genre)
-        message = await message.edit(content=message_content)
+        lines = GH.get_card_info(user_name, genre)
+        for i in range(len(lines)):
+          filename = f"./images/boards/stamped/{genre}/{i+1}/{genre}_{i+1}_{lines[i]}.png"
+          await ctx.send(file=discord.File(filename))
   else:
-    message_content = GH.get_card_info(user_name, genre)
-    message = await ctx.send(message_content)
+    lines = GH.get_card_info(user_name, genre)
+    for i in range(len(lines)):
+      filename = f"./images/boards/stamped/{genre}/{i+1}/{genre}_{i+1}_{lines[i]}.png"
+      await ctx.send(file=discord.File(filename))
 
 @bot.command(help="Get books a user has read", aliases=["bo"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want books of. Default is you")):
@@ -350,7 +356,6 @@ async def tick(ctx, genre=commands.parameter(default="", description="You can sp
     return
   try:
     stay = False
-    print(genre)
     if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":

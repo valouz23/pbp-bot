@@ -56,3 +56,22 @@ class Scraper:
     book_data = book_data[0]
     book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"])
     return book
+
+
+def get_follows_of_user():
+  res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/Valouz/follows?is_followers=false&page=1")
+  # print(res.content)
+  # data = res.json()
+  # if data == {'error': 'User not found'}:
+  #   return []
+  # read_instances = data['reading_instances']
+  # total_pages = data['total_pages']
+  # for i in range(2, total_pages +1):
+  #   # Making a GET request
+  #   res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/current/follows?is_followers=false&page={i}")
+  #   data = res.json()
+  #   read_instances += data['follows']
+  # for item in read_instances:
+  #   print(item)
+
+get_follows_of_user()
