@@ -56,7 +56,7 @@ def get_genre_from_channel(ctx):
     case "Non-Fic Genre Bingo Board":
       return "non-fic"
     case "Retellings Genre Bingo Board":
-      return "retelling"
+      return "retellings"
     case "Romance Genre Bingo Board":
       return "romance"
     case "Sci-Fi Genre Bingo Board":
@@ -77,6 +77,39 @@ async def wait_for_reaction(ctx):
     return user == ctx.author
   reaction = await bot.wait_for("reaction_add", check=check)
   return reaction[0]
+
+async def print_book_list(ctx, books, user_name):
+  timeout = time.time() + 60 * 2
+  page_nb = 1
+  nb_books_per_page = 15
+  nb_total_pages = max(math.ceil(len(books)/nb_books_per_page), 1)
+  message = ""
+  first_item = 0
+  while time.time() < timeout:
+    if page_nb == 0:
+      page_nb = 15
+    first_item = nb_books_per_page*(page_nb-1)
+    last_item = first_item + nb_books_per_page
+    if page_nb == nb_total_pages:
+      last_item = len(books)
+    books_in_page = books[first_item: last_item]
+
+    message = await GH.print_book_page(ctx, bot, user_name, books_in_page, page_nb, nb_total_pages, nb_books_per_page, message)
+    def check(reaction, user):
+      return user == ctx.author
+    reaction = await bot.wait_for("reaction_add", check=check)
+    emoji_reaction = str(reaction[0])
+    
+    if emoji_reaction == prev_emoji:
+      page_nb -= 1
+    else:
+      if emoji_reaction == next_emoji:
+        page_nb += 1
+    page_nb = page_nb%nb_total_pages
+    if page_nb == 0:
+      page_nb = nb_total_pages
+    await message.remove_reaction(next_emoji, ctx.author)
+    await message.remove_reaction(prev_emoji, ctx.author)
 
 @bot.event
 async def on_ready():
@@ -181,61 +214,37 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
           stay = False
     if not stay:
       timeout = time.time() + 60*2
-      message_content = GH.get_card_info(user_name, genre)
-      message = await ctx.send(message_content)
+      await ctx.send(f"Here is the card info for {user_name} for the {genre} board :\n")
+      lines = GH.get_card_info(user_name, genre)
+      for i in range(len(lines)):
+        filename = f"./images/boards/stamped/{genre}/{i+1}/{genre}_{i+1}_{lines[i]}.png"
+        await ctx.send(file=discord.File(filename))
       def check(reaction, user):
         return user == ctx.author
       while time.time() < timeout :
         reaction = await bot.wait_for("reaction_add", check=check)
         emoji_reaction = str(reaction[0])
         genre = GH.check_genre_emoji(emoji_reaction)
-        message_content = GH.get_card_info(user_name, genre)
-        message = await message.edit(content=message_content)
+        lines = GH.get_card_info(user_name, genre)
+        for i in range(len(lines)):
+          filename = f"./images/boards/stamped/{genre}/{i+1}/{genre}_{i+1}_{lines[i]}.png"
+          await ctx.send(file=discord.File(filename))
   else:
-    message_content = GH.get_card_info(user_name, genre)
-    message = await ctx.send(message_content)
+    lines = GH.get_card_info(user_name, genre)
+    for i in range(len(lines)):
+      filename = f"./images/boards/stamped/{genre}/{i+1}/{genre}_{i+1}_{lines[i]}.png"
+      await ctx.send(file=discord.File(filename))
 
 @bot.command(help="Get books a user has read", aliases=["bo"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want books of. Default is you")):
   if channel_is_not_okay(ctx):
     return
-  timeout = time.time() + 60 * 2
-  nb_books_per_page = 15
-
   if user == None:
     user = ctx.author.name
   user_name = str(user)
   books = GH.get_user_books(user_name)
-
-  page_nb = 1
-  nb_total_pages = max(math.ceil(len(books)/nb_books_per_page), 1)
-  message = ""
-  first_item = 0
-  while time.time() < timeout:
-    if page_nb == 0:
-      page_nb = 15
-    first_item = nb_books_per_page*(page_nb-1)
-    last_item = first_item + nb_books_per_page
-    if page_nb == nb_total_pages:
-      last_item = len(books)
-    books_in_page = books[first_item: last_item]
-
-    message = await GH.print_book_page(ctx, bot, user_name, books_in_page, page_nb, nb_total_pages, nb_books_per_page, message)
-    def check(reaction, user):
-      return user == ctx.author
-    reaction = await bot.wait_for("reaction_add", check=check)
-    emoji_reaction = str(reaction[0])
-    
-    if emoji_reaction == prev_emoji:
-      page_nb -= 1
-    else:
-      if emoji_reaction == next_emoji:
-        page_nb += 1
-    page_nb = page_nb%nb_total_pages
-    if page_nb == 0:
-      page_nb = nb_total_pages
-    await message.remove_reaction(next_emoji, ctx.author)
-    await message.remove_reaction(prev_emoji, ctx.author)
+  await print_book_list(ctx, books, user_name)
+  
 
 
 @bot.command(help="Declare you've made a bingo", aliases=["bi"])
@@ -350,7 +359,6 @@ async def tick(ctx, genre=commands.parameter(default="", description="You can sp
     return
   try:
     stay = False
-    print(genre)
     if genre not in genre_names or genre == "":
       genre = get_genre_from_channel(ctx)
       if genre == "":
@@ -431,8 +439,9 @@ async def pbimport(ctx, username=commands.parameter(default="", description="If 
     await ctx.send(f"No problem **{user_name}** ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
     res = await GH.import_books(user_name, username)
     await ctx.send(res[0])
-    await GH.check_books_read_badge(ctx, user_name, res[1])
+    await GH.check_books_read_badge(ctx, user_name, len(res[1]))
     GH.give_participation_badge(user_name)
+    await print_book_list(ctx, res[1], user_name)
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")

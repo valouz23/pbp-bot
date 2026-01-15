@@ -27,7 +27,6 @@ def create_table(name, columns=[("name", "VARCHAR(255)")]):
     table_query += f"""{item[0]} {item[1]}, """
   table_query = table_query[:-2]
   table_query += """);"""
-  print(table_query)
   cursor.execute(table_query)
   db.commit()
   db.close()
