@@ -320,8 +320,8 @@ class GameHandler:
       for book in books:
         if book not in already_stored_data:
           DH.user_read_book(user.id, book.id)
-      message = f"Yay I got all the info for **{username}** ! You can check out the list of books you've read this year with the command **!books**"
-    return(message, len(books))
+      message = f"Yay I got all the info for **{username}** !"
+    return(message, books)
 
   async def ask_genre(self, ctx):
     message_content = f"Okay {ctx.author.name} sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
