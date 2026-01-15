@@ -15,7 +15,7 @@ db_name="bingo"
 
 class DataHandler:
   def __init__(self):
-    self.genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retelling", "romance", "sci-fi", "smut"]
+    self.genre_list = ["classics", "fantasy", "horror", "litfic", "mystery", "non-fic", "retellings", "romance", "sci-fi", "smut"]
 
   def create_connection(self):
     connection = pymysql.connect(

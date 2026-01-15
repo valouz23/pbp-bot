@@ -56,7 +56,7 @@ def get_genre_from_channel(ctx):
     case "Non-Fic Genre Bingo Board":
       return "non-fic"
     case "Retellings Genre Bingo Board":
-      return "retelling"
+      return "retellings"
     case "Romance Genre Bingo Board":
       return "romance"
     case "Sci-Fi Genre Bingo Board":
@@ -181,6 +181,7 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
           stay = False
     if not stay:
       timeout = time.time() + 60*2
+      await ctx.send(f"Here is the card info for {user_name} for the {genre} board :\n")
       lines = GH.get_card_info(user_name, genre)
       for i in range(len(lines)):
         filename = f"./images/boards/stamped/{genre}/{i+1}/{genre}_{i+1}_{lines[i]}.png"

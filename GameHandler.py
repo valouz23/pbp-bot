@@ -1,4 +1,5 @@
 import math
+import discord
 from datetime import datetime
 from data.DataHandler import DataHandler
 from Scraper import Scraper
@@ -105,7 +106,7 @@ list_card_prompts = {
     "Science",
     "True Crime"
   ],
-  "retelling": [
+  "retellings": [
     "Frankenstein",
     "Greek Myth",
     "Snow White",
@@ -166,7 +167,7 @@ class GameHandler:
       "litfic": "\N{Fire}",
       "mystery": "\N{Bust in Silhouette}",
       "non-fic": "\N{Rocket}",
-      "retelling": "\N{Fairy}",
+      "retellings": "\N{Fairy}",
       "romance": "\N{Anatomical Heart}",
       "sci-fi": "\N{Alien Monster}",
       "smut": "\N{Peach}"
@@ -225,22 +226,18 @@ class GameHandler:
     genre = DH.get_genre(genrename)
     prompts = DH.get_prompts(genre)
     user = DH.get_user(username)
-    image_line_file_name = ["", "", "", "", ""]
     if genrename == "main":
       modulo = 5
+      image_line_file_name = ["", "", "", "", ""]
     else:
       modulo = 3
-    # message_content = f"Here are the state of {user.name}'s {self.genre_react_emojis[genre.name]} {genre.name} card :\n"
+      image_line_file_name = ["", "", ""]
     for prompt in prompts:
       line = (prompt.spot-1)//modulo
       if self.has_prompt(user, prompt):
         image_line_file_name[line] += "1"
-        # message_content += f"{x_emoji} "
       else:
         image_line_file_name[line] += "0"
-      #   message_content += f"{o_emoji} "
-      # message_content += f"{prompt.description}\n"
-    # return message_content
     return image_line_file_name
 
   def get_user_badges(self, username):
@@ -336,16 +333,14 @@ class GameHandler:
 
   async def ask_which_prompt(self, ctx, genrename):
     genre = DH.get_genre(genrename)
-    user = DH.get_user(ctx.author.name)
     prompt_list = DH.get_prompts(genre)
     nb_total_prompts = len(prompt_list)
-    modulo = int(math.sqrt(nb_total_prompts))
     message_content = f"Okay **{ctx.author.name}** sooooo... What prompt are we talking about ? Respond with the corresponding number please :\n"
-    for prompt in prompt_list:
-      message_content += f"\n{prompt.spot} - {prompt.description}"
-      if self.has_prompt(user, prompt):
-        message_content += " " + check_emoji
     await ctx.send(message_content)
+    lines = self.get_card_info(ctx.author.name, genrename)
+    for i in range(len(lines)):
+      filename = f"./images/boards/stamped/{genrename}/{i+1}/{genrename}_{i+1}_{lines[i]}.png"
+      await ctx.send(file=discord.File(filename))
     return nb_total_prompts
 
   async def print_book_page(self, ctx, bot, username, books, page_nb, nb_total_pages, modulo, old_message):
