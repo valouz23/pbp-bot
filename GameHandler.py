@@ -343,7 +343,7 @@ class GameHandler:
       await ctx.send(file=discord.File(filename))
     return nb_total_prompts
 
-  async def print_book_page(self, ctx, bot, username, books, page_nb, nb_total_pages, modulo, old_message):
+  async def print_book_page(self, ctx, username, books, page_nb, nb_total_pages, old_message):
     message_content = f"Here is the list of books read by **{username}** so far this year :\n\n"
     for book in books:
       message_content += f"**{book.title}** by *{book.author}*\n"
@@ -356,7 +356,21 @@ class GameHandler:
     await message.add_reaction(next_emoji)
     
     return message
-
+  
+  async def print_badge_page(self, ctx, badges, page_nb, nb_total_pages, old_message):
+    message_content = f"Here is the badges descriptions :\n\n"
+    for badge in badges:
+      if badge.name != "goosie_coffee":
+        message_content += f"{badge.discord_name} {badge.description}\n"
+    message_content += f"page {page_nb}/{nb_total_pages}"
+    if old_message == "":
+      message = await ctx.send(message_content)
+    else:
+      message = await old_message.edit(content=message_content)
+    await message.add_reaction(prev_emoji)
+    await message.add_reaction(next_emoji)
+    
+    return message
 
   async def check_books_read_badge(self, ctx, username, nb_read):
     if nb_read < 5:

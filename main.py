@@ -94,7 +94,40 @@ async def print_book_list(ctx, books, user_name):
       last_item = len(books)
     books_in_page = books[first_item: last_item]
 
-    message = await GH.print_book_page(ctx, bot, user_name, books_in_page, page_nb, nb_total_pages, nb_books_per_page, message)
+    message = await GH.print_book_page(ctx, user_name, books_in_page, page_nb, nb_total_pages, message)
+    def check(reaction, user):
+      return user == ctx.author
+    reaction = await bot.wait_for("reaction_add", check=check)
+    emoji_reaction = str(reaction[0])
+    
+    if emoji_reaction == prev_emoji:
+      page_nb -= 1
+    else:
+      if emoji_reaction == next_emoji:
+        page_nb += 1
+    page_nb = page_nb%nb_total_pages
+    if page_nb == 0:
+      page_nb = nb_total_pages
+    await message.remove_reaction(next_emoji, ctx.author)
+    await message.remove_reaction(prev_emoji, ctx.author)
+
+async def print_badge_list(ctx, badges):
+  timeout = time.time() + 60 * 2
+  page_nb = 1
+  nb_badges_per_page = 15
+  nb_total_pages = max(math.ceil(len(badges)/nb_badges_per_page), 1)
+  message = ""
+  first_item = 0
+  while time.time() < timeout:
+    if page_nb == 0:
+      page_nb = 15
+    first_item = nb_badges_per_page*(page_nb-1)
+    last_item = first_item + nb_badges_per_page
+    if page_nb == nb_total_pages:
+      last_item = len(badges)
+    badges_in_page = badges[first_item: last_item]
+    
+    message = await GH.print_badge_page(ctx, badges_in_page, page_nb, nb_total_pages, message)
     def check(reaction, user):
       return user == ctx.author
     reaction = await bot.wait_for("reaction_add", check=check)
@@ -175,7 +208,7 @@ async def badges(ctx):
   for badge in badges:
     if badge.name != "goosie_coffee":
       message_content += f"{badge.discord_name} {badge.description}\n"
-  await ctx.send(message_content)
+  await print_badge_list(ctx, badges)
 
 @bot.command(help="Get bingo infos on a user", aliases=["i"])
 async def info(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want infos on. Default is you")):
