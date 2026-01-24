@@ -403,8 +403,9 @@ class GameHandler:
     if new_badge not in current_badges:
       for current_badge in current_badges:
         DH.take_badge_from_user(user, current_badge)
-      DH.give_badge_to_user(user, new_badge)
-      await ctx.send(f"Congratulations **{username}**! You've won the {new_badge.discord_name} badge for reading over {number_threshold} books !")
+      new_badge = DH.give_badge_to_user(user, new_badge)
+      if new_badge:
+        await ctx.send(f"Congratulations **{username}**! You've won the {new_badge.discord_name} badge for reading over {number_threshold} books !")
 
   async def check_every_genre_badge(self, ctx, username):
     user = DH.get_user(username)
