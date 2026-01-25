@@ -88,13 +88,13 @@ class DataHandler:
     db.close()
 
 
-  def get_user(self, name, pb_name=''):
+  def get_user(self, name, pb_name='', pb_id=''):
     users = self.where_select("*", "user", f"name = '{name}'")
     if len(users) == 0:
-      self.basic_insert("user", "(name, pb_name)", f"('{name}', '{pb_name}')")
+      self.basic_insert("user", "(name, pb_name, pb_id)", f"('{name}', '{pb_name}', '{pb_id}')")
       users = self.where_select("*", "user", f"name = '{name}'")
     user_data = users[0]
-    user = User(user_data["id"], user_data["name"], user_data["pb_name"])
+    user = User(user_data["id"], user_data["name"], user_data["pb_name"], user_data["pb_id"])
     return user
 
   def get_user_prompts(self, user):

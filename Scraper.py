@@ -1,11 +1,32 @@
 import requests
-from bs4 import BeautifulSoup
+import pandas as pd
+from reportlab.lib.pagesizes import A4
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+
 from data.DataHandler import DataHandler
-import json
 from data.models.book import Book
 import aiohttp
+import os
 
 DH = DataHandler()
+
+def split_review(text, max_chars=1000):
+    words = text.split()
+    chunks = []
+    current = []
+
+    for word in words:
+        current.append(word)
+        if len(" ".join(current)) >= max_chars:
+            chunks.append(" ".join(current))
+            current = []
+
+    if current:
+        chunks.append(" ".join(current))
+
+    return chunks
 
 class Scraper:
   async def get_books_of_user_and_save_them(self, username):
@@ -57,21 +78,79 @@ class Scraper:
     book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"])
     return book
 
+  async def get_user_pb_id(self, pb_name):
+    res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_name}")
+    content = res.json()
+    return(content['id'])
 
-def get_follows_of_user():
-  res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/Valouz/follows?is_followers=false&page=1")
-  # print(res.content)
-  # data = res.json()
-  # if data == {'error': 'User not found'}:
-  #   return []
-  # read_instances = data['reading_instances']
-  # total_pages = data['total_pages']
-  # for i in range(2, total_pages +1):
-  #   # Making a GET request
-  #   res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/current/follows?is_followers=false&page={i}")
-  #   data = res.json()
-  #   read_instances += data['follows']
-  # for item in read_instances:
-  #   print(item)
+  async def get_shelves_of_user(self, user_id):
+    filename = f"pdfs/library_{user_id}.pdf"
+    statuses = ["tbr", "current", "finished", "dnf", "paused", "interested"]
+    books = []
+    status = "finished"
+    for status in statuses:
+      books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status={status}&page=1&sort_by=title&asc=true")
+      books_json = books_data.json()
+      user_books = books_json["user_books"]
+      page_count = books_json["total_pages"]
+      books += user_books
+      if page_count > 1:
+        for i in range(2, page_count + 1):
+          books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status={status}&page={i}&sort_by=title&asc=true")
+          books_json = books_data.json()["user_books"]
+          books += books_json
+    
+    data = [["Title", "Author", "Status", "Read Date", "Grade", "Review", "Shelves"]]
 
-get_follows_of_user()
+    for book in books:
+      base = [
+        book["title"],
+        book["author_name"],
+        book["status"],
+        book["dates_read"],
+      ]
+
+      grade = ""
+      review_chunks = [""]
+
+      if book.get("review"):
+        grade = book["review"].get("overall_rating", "")
+        review_text = book["review"].get("review", "")
+        if review_text:
+          review_chunks = split_review(review_text)
+
+      shelves = ", ".join(shelf["name"] for shelf in book["shelves"])
+
+      for i, chunk in enumerate(review_chunks):
+        if i == 0:
+          row = base + [grade, chunk, shelves]
+        else:
+          row = ["", "", "", "", "", chunk, ""]
+
+        data.append(row)
+    styles = getSampleStyleSheet()
+    small_style = ParagraphStyle(
+      "Small",
+      parent=styles["Normal"],
+      fontSize=8,     # 👈 smaller font
+      leading=10      # 👈 line spacing (important!)
+    )
+    pdf = SimpleDocTemplate(filename, pagesize=A4)
+    wrapped_data = []
+    for row in data:
+      wrapped_row = []
+      for cell in row:
+        wrapped_row.append(Paragraph(str(cell), small_style))
+      wrapped_data.append(wrapped_row)
+    table = Table(wrapped_data, colWidths=[80, 60, 60, 50, 35, 200, 50])
+    table.setStyle(TableStyle([
+      ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+      ("GRID", (0, 0), (-1, -1), 1, colors.black),
+      ("ALIGN", (1, 1), (-1, -1), "CENTER"),
+      ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+      ("VALIGN", (0, 0), (-1, -1), "TOP"),  # helps wrapped text look better
+    ]))
+    pdf.build([table])
+
+    return filename
+

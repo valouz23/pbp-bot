@@ -296,32 +296,6 @@ class GameHandler:
     DH.give_badge_to_user(user, badge)
     return badge
 
-  async def import_books(self, username, pb_name):
-    user = DH.get_user(username)
-    if user.pb_name == "" and pb_name == "":
-      message = f"Sorry **{username}**, I need a valid pb username. Make sure you took cap letters into account."
-      books = []
-    else:
-      if pb_name != "":
-        books = await Scraper.get_books_of_user_and_save_them(pb_name)
-        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")        
-      else:
-        pb_name = user.pb_name
-        books = await Scraper.get_books_of_user_and_save_them(pb_name)
-      if books == []:
-        message = f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help."
-        return(message, 0)
-      already_stored_data = DH.get_user_books(user)
-      for book in already_stored_data:
-        if book not in books:
-          where_clause = f"user_id = '{user.id}' AND book_id = '{book.id}'"
-          DH.basic_delete("user_books", where_clause)
-      for book in books:
-        if book not in already_stored_data:
-          DH.user_read_book(user.id, book.id)
-      message = f"Yay I got all the info for **{username}** !"
-    return(message, books)
-
   async def ask_genre(self, ctx):
     message_content = f"Okay {ctx.author.name} sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
     for key in self.genre_react_emojis:
@@ -458,3 +432,45 @@ class GameHandler:
         DH.basic_delete("user_badges", where_clause_user_badge)
         await ctx.send(f"Okay **{username}**, your {badge.discord_name} has been removed :)")
 
+  async def import_books(self, username, pb_name=''):
+    user = DH.get_user(username)
+    if user.pb_name == "" and pb_name == "":
+      message = f"Sorry **{username}**, I need a valid pb username. Make sure you took cap letters into account."
+      books = []
+    else:
+      if pb_name != "":
+        books = await Scraper.get_books_of_user_and_save_them(pb_name)
+        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")        
+      else:
+        pb_name = user.pb_name
+        books = await Scraper.get_books_of_user_and_save_them(pb_name)
+      if books == []:
+        message = f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help."
+        return(message, 0)
+      already_stored_data = DH.get_user_books(user)
+      for book in already_stored_data:
+        if book not in books:
+          where_clause = f"user_id = '{user.id}' AND book_id = '{book.id}'"
+          DH.basic_delete("user_books", where_clause)
+      for book in books:
+        if book not in already_stored_data:
+          DH.user_read_book(user.id, book.id)
+      message = f"Yay I got all the info for **{username}** !"
+    return(message, books)
+
+
+  async def get_library(self, username, pb_name=''):
+    user = DH.get_user(username)
+    pb_id = user.pb_id
+    if user.pb_name == "" and pb_name == "" and pb_id == "":
+      message = ""
+      return message
+    else:
+      if pb_id == "":
+        if pb_name == "":
+          pb_id = await Scraper.get_user_pb_id(user.pb_name)
+        else:
+          pb_id = await Scraper.get_user_pb_id(pb_name)
+        DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
+      filename = await Scraper.get_shelves_of_user(pb_id)
+      return filename
