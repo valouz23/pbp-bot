@@ -277,7 +277,6 @@ async def books(ctx, user: discord.Member=commands.parameter(default=None, descr
   user_name = str(user)
   books = GH.get_user_books(user_name)
   await print_book_list(ctx, books, user_name)
-  
 
 
 @bot.command(help="Declare you've made a bingo", aliases=["bi"])
@@ -429,6 +428,19 @@ async def pbimport(ctx, username=commands.parameter(default="", description="If 
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
 
+@bot.command(help="Get a pdf with my pb library", aliases=["l"])
+async def library(ctx, username=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")):
+  try:
+    await ctx.send(f"Okay **{ctx.author.name}**, hold on, this will take some time.")
+    filename = await GH.get_library(ctx.author.name, username)
+    if filename == "":
+      await ctx.send(f"Sorry **{username}**, I need a valid pb username. Make sure you took cap letters into account.")
+    else:
+      await ctx.send("Here is your pdf with the current state of your pb library !!")
+      await ctx.send(file=discord.File(filename))
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Sorry **{ctx.author.name}**, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
 
 
 token = os.environ['TOKEN']

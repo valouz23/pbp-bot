@@ -24,7 +24,8 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("name", "VARCHAR(50)"),
-    ("pb_name", "VARCHAR(50)")
+    ("pb_name", "VARCHAR(50)"),
+    ("pb_id", "VARCHAR(50)")
   ]
 )
 
