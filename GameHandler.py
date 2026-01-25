@@ -173,32 +173,32 @@ class GameHandler:
       "smut": "\N{Peach}"
     }
 
-  def save_bingo(self, username, genrename, type_bingo):
+  def save_bingo(self, username, genrename):
     user = DH.get_user(username)
-    badge = DH.get_badge(genrename + "_" + type_bingo)
+    badge = DH.get_badge(genrename + "_bingo")
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     user_badge = DH.where_select("*", "user_badges", where_clause)
     if len(user_badge) == 0:
       DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
     match genrename:
       case "main":
-        message = f"Congrats to **{username}** on your {badge.discord_name} {type_bingo}"        
+        message = f"Congrats to **{username}** on your {badge.discord_name} bingo"        
       case "smut":
-        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} {type_bingo}... you naughty lil' human :spankpeach:"
+        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo... you naughty lil' human :spankpeach:"
       case _:
-        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} {type_bingo}"
+        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo"
     return message
   
-  def cancel_bingo(self, username, genrename, type_bingo):
+  def cancel_bingo(self, username, genrename):
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
-    badge = DH.get_badge(genre.name + "_" + type_bingo)
+    badge = DH.get_badge(genre.name + "_bingo")
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     DH.basic_delete("user_badges", where_clause)
     if genre == "main":
-      message = f"Okay **{username}**, your {badge.discord_name} {type_bingo} has been cancelled :)"
+      message = f"Okay **{username}**, your {badge.discord_name} bingo has been cancelled :)"
     else:
-      message = f"Okay **{username}**, your {badge.discord_name} {genre.name} {type_bingo} has been cancelled :)"
+      message = f"Okay **{username}**, your {badge.discord_name} {genre.name} bingo has been cancelled :)"
     return message
 
 
@@ -260,7 +260,6 @@ class GameHandler:
 
   def get_all_active_badges(self):
     return DH.get_active_badges()
-
 
   def check_genre_emoji(self, emoji):
     genre = ""
@@ -403,8 +402,8 @@ class GameHandler:
     if new_badge not in current_badges:
       for current_badge in current_badges:
         DH.take_badge_from_user(user, current_badge)
-      new_badge = DH.give_badge_to_user(user, new_badge)
-      if new_badge:
+      has_new_badge = DH.give_badge_to_user(user, new_badge)
+      if has_new_badge:
         await ctx.send(f"Congratulations **{username}**! You've won the {new_badge.discord_name} badge for reading over {number_threshold} books !")
 
   async def check_every_genre_badge(self, ctx, username):
@@ -431,4 +430,31 @@ class GameHandler:
         return
     DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
     await ctx.send(f"Congratulations **{username}** ! You've won the {badge.discord_name} badge for checking a box in every genre !")    
+
+  async def check_card_full(self, ctx, username, genrename):
+    is_full = True
+    user = DH.get_user(username)
+    genre = DH.get_genre(genrename)
+    badge = DH.get_badge(genrename + "_fullcard")
+
+    where_clause_genre = f"genre_id = '{genre.id}'"
+    prompts_data = DH.where_select("id", "prompt", where_clause_genre)
+
+    where_clause_user = f"user_id = '{user.id}'"
+    user_prompts_data = DH.where_select("prompt_id", "user_prompts", where_clause_user)
+
+    for prompt in prompts_data:
+      if {"prompt_id": prompt['id']} not in user_prompts_data:
+        is_full = False
+
+    where_clause_user_badge = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    user_badge = DH.where_select("*", "user_badges", where_clause_user_badge)
+    if is_full:
+      if len(user_badge) == 0:
+        DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+        await ctx.send(f"Congrats **{username}** you've won the {badge.discord_name} badge !")
+    else:
+      if len(user_badge) > 0:
+        DH.basic_delete("user_badges", where_clause_user_badge)
+        await ctx.send(f"Okay **{username}**, your {badge.discord_name} has been removed :)")
 

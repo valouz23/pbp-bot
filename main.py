@@ -299,7 +299,7 @@ async def bingo(ctx, genre=commands.parameter(default="", description="You can s
               genre = key
               stay = False
     if not stay:
-      message = GH.save_bingo(ctx.author.name, genre, "bingo")
+      message = GH.save_bingo(ctx.author.name, genre)
       await ctx.send(message)
       new_badge = GH.give_participation_badge(ctx.author.name)
       if new_badge:
@@ -327,64 +327,12 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="You
               genre = key
               stay = False
     if not stay:
-      message = GH.cancel_bingo(ctx.author.name, genre, "bingo")
+      message = GH.cancel_bingo(ctx.author.name, genre)
       await ctx.send(message)
       GH.give_participation_badge(ctx.author.name)
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your cancelbingo command, please try again. If the issue persists, contact Valouz.")
-
-@bot.command(help="Declare you've fully ticked a card", aliases=["f"])
-async def fullcard(ctx, genre=commands.parameter(default="", description="You can specify the genre in which you got bingo")):
-  if channel_is_not_okay(ctx):
-    return
-  try:
-    stay = False
-    if genre not in genre_names or genre == "":
-      genre = get_genre_from_channel(ctx)
-      if genre == "":
-        timeout = time.time() + 60*1
-        stay = True
-        await GH.ask_genre(ctx)
-        while time.time() < timeout and stay:
-          genre_emoji = await wait_for_reaction(ctx)
-          for key in GH.genre_react_emojis:
-            if GH.genre_react_emojis[key] == str(genre_emoji):
-              genre = key
-              stay = False
-    if not stay:
-      message = GH.save_bingo(ctx.author.name, genre, "fullcard")
-      await ctx.send(message)
-      GH.give_participation_badge(ctx.author.name)
-  except Exception as e:
-    print(e)
-    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your fullcard command, please try again. If the issue persists, contact Valouz.")
-
-@bot.command(help="Cancel the card you've fully ticked", aliases=["cf"])
-async def cancelfullcard(ctx, genre=commands.parameter(default="", description="You can specify the genre in which you want to cancel bingo")):
-  if channel_is_not_okay(ctx):
-    return
-  try:
-    stay = False
-    if genre not in genre_names or genre == "":
-      genre = get_genre_from_channel(ctx)
-      if genre == "":
-        timeout = time.time() + 60*1
-        stay = True
-        await GH.ask_genre(ctx)
-        while time.time() < timeout and stay:
-          genre_emoji = await wait_for_reaction(ctx)
-          for key in GH.genre_react_emojis:
-            if GH.genre_react_emojis[key] == str(genre_emoji):
-              genre = key
-              stay = False
-    if not stay:
-      message = GH.cancel_bingo(ctx.author.name, genre, "fullcard")
-      await ctx.send(message)
-      GH.give_participation_badge(ctx.author.name)
-  except Exception as e:
-    print(e)
-    await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your cancelfullcard command, please try again. If the issue persists, contact Valouz.")
 
 @bot.command(help="Tick a bingo box", aliases=["t"])
 async def tick(ctx, genre=commands.parameter(default="", description="You can specify the genre in which you want to tick a box")):
@@ -417,8 +365,8 @@ async def tick(ctx, genre=commands.parameter(default="", description="You can sp
           message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
           await ctx.send(message)
           await GH.check_every_genre_badge(ctx, ctx.author.name)
-      GH.check_has_bingo(ctx.author.name, genre)
-      GH.give_participation_badge(ctx.author.name)
+          await GH.check_card_full(ctx, ctx.author.name, genre)
+          GH.give_participation_badge(ctx.author.name)
   except ValueError as v:
     print(v)
   except Exception as e:
@@ -455,6 +403,8 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
         else:
           message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
           await ctx.send(message)
+          await GH.check_card_full(ctx, ctx.author.name, genre)
+          await GH.check_every_genre_badge(ctx, ctx.author.name)
       GH.give_participation_badge(ctx.author.name)
   except ValueError as v:
     print(v)
