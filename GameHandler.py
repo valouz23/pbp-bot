@@ -12,146 +12,6 @@ check_emoji = "✅"
 x_emoji = "❌"
 o_emoji = "⭕"
 
-list_card_prompts = {
-  "main": [
-    "Rate a book 5 stars",
-    "From J&Ls favourites shelves",
-    "Special event badge",
-    "From a list someone else made",
-    "Read in the place it was inspired by",
-    "Be the first to post in a forum",
-    "Champion in Side Quest",
-    "Read in a cool location",
-    "New Main Quest Badge",
-    "Published before 2000",
-    "Someone else's 'My Taste'",
-    "PB Readalong book",
-    "Complete your reading goal",
-    "Level up",
-    "Buddy read",
-    "Completionist in Side Quest",
-    "Bingo in a Mini Board",
-    "Long-term TBR book",
-    "Complete a Mini Board",
-    "Gold in Main Quest",
-    "Based on a 1 star review",
-    "All Special Event badges",
-    "Released in 2026",
-    "With food, then make that food",
-    "From a Quest you're not in"
-  ],
-  "classics": [
-    "More than 400 pages",
-    "Mythological",
-    "Latin American Author",
-    "One you had to read in school",
-    "Gothic",
-    "Less than 200 pages",
-    "Debated Author",
-    "British Author",
-    "Russian"
-  ],
-  "fantasy": [
-    "Extreme Weather",
-    "Found Family",
-    "Death Personified",
-    "Immortality as a theme",
-    "The one you're scared of!",
-    "Magical Books",
-    "Magic with Colour",
-    "A different world",
-    "Animal Companion"
-  ],
-  "horror": [
-    "Cosmic",
-    "Mermaids After Dark",
-    "Cannibalism",
-    "Queer",
-    "Haunted House",
-    "Botanical",
-    "Horrors From Beyond",
-    "Witches",
-    "Folk"
-  ],
-  "litfic": [
-    "Dysfunctional Family",
-    "Prominently Featured City",
-    "Motherhood",
-    "Japanese Fiction",
-    "Pretty Cover",
-    "Romance Subplot",
-    "Power of Friendship",
-    "Coming of Age",
-    "Unlikeable MC"
-  ],
-  "mystery": [
-    "Arsehole Victim",
-    "You solved the mystery before the end",
-    "Forest Setting",
-    "Paranormal",
-    "Incompetent Police",
-    "Red Herring",
-    "Know the killer from the start",
-    "Famous Detective",
-    "Nordic Countries"
-  ],
-  "non-fic": [
-    "Animals",
-    "The story of [niche object]",
-    "Nature",
-    "Self-Development",
-    "Memoir",
-    "History",
-    "Social Movement",
-    "Science",
-    "True Crime"
-  ],
-  "retellings": [
-    "Frankenstein",
-    "Greek Myth",
-    "Snow White",
-    "Shakespeare",
-    "Favourite Childhood Fairytale",
-    "Beauty and the Beast",
-    "Little Mermaid",
-    "Cinderella",
-    "Grimm Brothers"
-  ],
-  "romance": [
-    "Forbidden Love",
-    "Billionaire",
-    "Plus-sized MC",
-    "Ennemise to Lovers",
-    "Fake Dating",
-    "Small Town",
-    "Poly/Why Choose",
-    "Queer Leads",
-    "Age Gap"
-  ],
-  "sci-fi": [
-    "Clones",
-    "Mega structures",
-    "Video Games",
-    "Robot Character",
-    "Aliens",
-    "Time Travel",
-    "Alternate History",
-    "Dystopian",
-    "Simulation"
-  ],
-  "smut": [
-    "Omegaverse",
-    "Creature",
-    "Shifter x Human",
-    "BDSM",
-    "Humanoid Monster",
-    "Inanimate Objects",
-    "Fictional Adult-Content Stars",
-    "Threesome",
-    "Taboo Topic"
-  ]
-}
-
 DH = DataHandler()
 Scraper = Scraper()
 
@@ -173,6 +33,7 @@ class GameHandler:
       "smut": "\N{Peach}"
     }
 
+  ## Board action
   def save_bingo(self, username, genrename):
     user = DH.get_user(username)
     badge = DH.get_badge(genrename + "_bingo")
@@ -201,7 +62,6 @@ class GameHandler:
       message = f"Okay **{username}**, your {badge.discord_name} {genre.name} bingo has been cancelled :)"
     return message
 
-
   def has_prompt(self, user, prompt):
     user_prompts = DH.where_select("*", "user_prompts", f"user_id = '{user.id}' AND prompt_id = '{prompt.id}'")
     return(len(user_prompts)>0)
@@ -222,6 +82,7 @@ class GameHandler:
     return(f"Okay **{username}**, I have successfully cancelled {prompt.description} prompt")
 
 
+  ## Infos
   def get_card_info(self, username, genrename):
     genre = DH.get_genre(genrename)
     prompts = DH.get_prompts(genre)
@@ -268,6 +129,8 @@ class GameHandler:
         genre = key
     return genre
 
+
+  ## Badges
   def give_testing_badge(self, username):
     user = DH.get_user(username)
     if username == "valouzpepouze" or username == "seriousgoosie":
@@ -295,55 +158,6 @@ class GameHandler:
     badge = DH.get_badge("goosie_coffee")
     DH.give_badge_to_user(user, badge)
     return badge
-
-  async def ask_genre(self, ctx):
-    message_content = f"Okay {ctx.author.name} sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
-    for key in self.genre_react_emojis:
-      message_content += self.genre_react_emojis[key] + " : " + key + "\n"
-    pick_genre_message = await ctx.send(message_content)
-    for key in self.genre_react_emojis:
-      await pick_genre_message.add_reaction(self.genre_react_emojis[key])  
-
-  async def ask_which_prompt(self, ctx, genrename):
-    genre = DH.get_genre(genrename)
-    prompt_list = DH.get_prompts(genre)
-    nb_total_prompts = len(prompt_list)
-    message_content = f"Okay **{ctx.author.name}** sooooo... What prompt are we talking about ? Respond with the corresponding number please :\n"
-    await ctx.send(message_content)
-    lines = self.get_card_info(ctx.author.name, genrename)
-    for i in range(len(lines)):
-      filename = f"./images/boards/stamped/{genrename}/{i+1}/{genrename}_{i+1}_{lines[i]}.png"
-      await ctx.send(file=discord.File(filename))
-    return nb_total_prompts
-
-  async def print_book_page(self, ctx, username, books, page_nb, nb_total_pages, old_message):
-    message_content = f"Here is the list of books read by **{username}** so far this year :\n\n"
-    for book in books:
-      message_content += f"**{book.title}** by *{book.author}*\n"
-    message_content += f"page {page_nb}/{nb_total_pages}"
-    if old_message == "":
-      message = await ctx.send(message_content)
-    else:
-      message = await old_message.edit(content=message_content)
-    await message.add_reaction(prev_emoji)
-    await message.add_reaction(next_emoji)
-    
-    return message
-  
-  async def print_badge_page(self, ctx, badges, page_nb, nb_total_pages, old_message):
-    message_content = f"Here is the badges descriptions :\n\n"
-    for badge in badges:
-      if badge.name != "goosie_coffee":
-        message_content += f"{badge.discord_name} {badge.description}\n"
-    message_content += f"page {page_nb}/{nb_total_pages}"
-    if old_message == "":
-      message = await ctx.send(message_content)
-    else:
-      message = await old_message.edit(content=message_content)
-    await message.add_reaction(prev_emoji)
-    await message.add_reaction(next_emoji)
-    
-    return message
 
   async def check_books_read_badge(self, ctx, username, nb_read):
     if nb_read < 5:
@@ -430,8 +244,26 @@ class GameHandler:
     else:
       if len(user_badge) > 0:
         DH.basic_delete("user_badges", where_clause_user_badge)
-        await ctx.send(f"Okay **{username}**, your {badge.discord_name} has been removed :)")
+        await ctx.send(f"Okay **{username}**, your {badge.discord_name} badge has been removed :)")
 
+  async def check_green_cover_badge(self):
+    book_ids = DH.basic_select("book_id", "greenbooks")
+    users = DH.basic_select("id", "user")
+    badge = DH.get_badge("read_green")
+    for item in users:
+      read_green = False
+      books = DH.where_select("book_id", "user_books", f"user_id = '{item['id']}'")
+      i = 0
+      n = len(books)
+      while not read_green and i<n:
+        if books[i] in book_ids:
+          read_green = True
+        i += 1
+      if read_green:
+        DH.basic_insert("user_badges", "(user_id, badge_id)", f"('{item['id']}', '{badge.id}')")
+  
+
+  ## Scraper involved
   async def import_books(self, username, pb_name=''):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":
@@ -457,7 +289,6 @@ class GameHandler:
           DH.user_read_book(user.id, book.id)
       message = f"Yay I got all the info for **{username}** !"
     return(message, books)
-
 
   async def get_library(self, username, pb_name=''):
     user = DH.get_user(username)
