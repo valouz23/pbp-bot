@@ -94,7 +94,7 @@ async def print_book_list(ctx, books, user_name):
       last_item = len(books)
     books_in_page = books[first_item: last_item]
 
-    message = await GH.print_book_page(ctx, user_name, books_in_page, page_nb, nb_total_pages, message)
+    message = await print_book_page(ctx, user_name, books_in_page, page_nb, nb_total_pages, message)
     def check(reaction, user):
       return user == ctx.author
     reaction = await bot.wait_for("reaction_add", check=check)
@@ -127,7 +127,7 @@ async def print_badge_list(ctx, badges):
       last_item = len(badges)
     badges_in_page = badges[first_item: last_item]
     
-    message = await GH.print_badge_page(ctx, badges_in_page, page_nb, nb_total_pages, message)
+    message = await print_badge_page(ctx, badges_in_page, page_nb, nb_total_pages, message)
     def check(reaction, user):
       return user == ctx.author
     reaction = await bot.wait_for("reaction_add", check=check)
@@ -143,6 +143,56 @@ async def print_badge_list(ctx, badges):
       page_nb = nb_total_pages
     await message.remove_reaction(next_emoji, ctx.author)
     await message.remove_reaction(prev_emoji, ctx.author)
+
+async def ask_genre(ctx):
+  message_content = f"Okay {ctx.author.name} sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
+  for key in GH.genre_react_emojis:
+    message_content += GH.genre_react_emojis[key] + " : " + key + "\n"
+  pick_genre_message = await ctx.send(message_content)
+  for key in GH.genre_react_emojis:
+    await pick_genre_message.add_reaction(GH.genre_react_emojis[key])  
+
+async def ask_which_prompt(ctx, genrename):
+  if genrename == "main":
+    nb_total_prompts = 25
+  else:
+    nb_total_prompts = 9
+  message_content = f"Okay **{ctx.author.name}** sooooo... What prompt are we talking about ? Respond with the corresponding number please :\n"
+  await ctx.send(message_content)
+  lines = GH.get_card_info(ctx.author.name, genrename)
+  for i in range(len(lines)):
+    filename = f"./images/boards/stamped/{genrename}/{i+1}/{genrename}_{i+1}_{lines[i]}.png"
+    await ctx.send(file=discord.File(filename))
+  return nb_total_prompts
+
+async def print_book_page(ctx, username, books, page_nb, nb_total_pages, old_message):
+  message_content = f"Here is the list of books read by **{username}** so far this year :\n\n"
+  for book in books:
+    message_content += f"**{book.title}** by *{book.author}*\n"
+  message_content += f"page {page_nb}/{nb_total_pages}"
+  if old_message == "":
+    message = await ctx.send(message_content)
+  else:
+    message = await old_message.edit(content=message_content)
+  await message.add_reaction(prev_emoji)
+  await message.add_reaction(next_emoji)
+  
+  return message
+
+async def print_badge_page(ctx, badges, page_nb, nb_total_pages, old_message):
+    message_content = f"Here is the badges descriptions :\n\n"
+    for badge in badges:
+      if badge.name != "goosie_coffee":
+        message_content += f"{badge.discord_name} {badge.description}\n"
+    message_content += f"page {page_nb}/{nb_total_pages}"
+    if old_message == "":
+      message = await ctx.send(message_content)
+    else:
+      message = await old_message.edit(content=message_content)
+    await message.add_reaction(prev_emoji)
+    await message.add_reaction(next_emoji)
+    
+    return message
 
 @bot.event
 async def on_ready():
@@ -166,11 +216,6 @@ async def hello(ctx):
   except asyncio.TimeoutError:
     await ctx.send("You didn't respond in time")
 
-# @bot.command(help="For developing purposes")
-# async def test(ctx):
-#   if channel_is_not_okay(ctx):
-#     return
-
 @bot.command(help="Only for goosie ;)")
 async def goosie(ctx, user: discord.Member=None):
   if ctx.author.name != "seriousgoosie":
@@ -182,7 +227,7 @@ async def goosie(ctx, user: discord.Member=None):
   badge = GH.bought_goosie_coffee(user.name)
   await ctx.send(f"Congrats to {user} ! You've won the {badge.discord_name} badge, for buying goosie a :coffee:")
 
-
+## infos
 @bot.command(help="Get the rules of the 2026 bingo", aliases=["r"])
 async def rules(ctx):
   if channel_is_not_okay(ctx):
@@ -195,11 +240,6 @@ async def rules(ctx):
   message += "- Finally, there is this bot that has been created, to help you keep track of where you're at in the bingo, of where other people are in their bingo, and distribute badges. If you don't know how to use it, just type '!help' in the channel, and it will tell you what it can do. If it's still unclear, or if it does not work correctly, you can always ask valouz, she's responsible for it.\n"
   message += "Hope this helped. Have a nice bingo !"
   await ctx.send(message)
-
-# @bot.command(help="Get suggestions of pb lists and quests", aliases=["s"])
-# async def suggestions(ctx):
-#   genre = get_genre_from_channel(ctx)
-#   await ctx.send("Suggestions command is coming soon ! Actually, I'm not sure how to do this one, and how you'd like to use it, so if you have suggestions, please do tell")
 
 @bot.command(help="Get explanation on what badge is what", aliases=["ba"])
 async def badges(ctx):
@@ -238,7 +278,7 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
   stay = True
   genre = get_genre_from_channel(ctx)
   if genre == "":
-    await GH.ask_genre(ctx)
+    await ask_genre(ctx)
     while time.time() < timeout and stay:
       genre_emoji = await wait_for_reaction(ctx)
       for key in GH.genre_react_emojis:
@@ -278,7 +318,7 @@ async def books(ctx, user: discord.Member=commands.parameter(default=None, descr
   books = GH.get_user_books(user_name)
   await print_book_list(ctx, books, user_name)
 
-
+## Board actions
 @bot.command(help="Declare you've made a bingo", aliases=["bi"])
 async def bingo(ctx, genre=commands.parameter(default="", description="You can specify the genre in which you got bingo")):
   if channel_is_not_okay(ctx):
@@ -290,7 +330,7 @@ async def bingo(ctx, genre=commands.parameter(default="", description="You can s
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
-        await GH.ask_genre(ctx)
+        await ask_genre(ctx)
         while time.time() < timeout and stay:
           genre_emoji = await wait_for_reaction(ctx)
           for key in GH.genre_react_emojis:
@@ -318,7 +358,7 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="You
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
-        await GH.ask_genre(ctx)
+        await ask_genre(ctx)
         while time.time() < timeout and stay:
           genre_emoji = await wait_for_reaction(ctx)
           for key in GH.genre_react_emojis:
@@ -344,7 +384,7 @@ async def tick(ctx, genre=commands.parameter(default="", description="You can sp
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
-        await GH.ask_genre(ctx)
+        await ask_genre(ctx)
         while time.time() < timeout and stay:
           genre_emoji = await wait_for_reaction(ctx)
           for key in GH.genre_react_emojis:
@@ -352,7 +392,7 @@ async def tick(ctx, genre=commands.parameter(default="", description="You can sp
               genre = key
               stay = False
     if not stay:
-      nb_total_prompts = await GH.ask_which_prompt(ctx, genre)
+      nb_total_prompts = await ask_which_prompt(ctx, genre)
       timeout = time.time() + 60*1
       stay = True
       while time.time() < timeout and stay:
@@ -383,7 +423,7 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
       if genre == "":
         timeout = time.time() + 60*1
         stay = True
-        await GH.ask_genre(ctx)
+        await ask_genre(ctx)
         while time.time() < timeout and stay:
           genre_emoji = await wait_for_reaction(ctx)
           for key in GH.genre_react_emojis:
@@ -391,7 +431,7 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
               genre = key
               stay = False
     if not stay:
-      nb_total_prompts = await GH.ask_which_prompt(ctx, genre)
+      nb_total_prompts = await ask_which_prompt(ctx, genre)
       timeout = time.time() + 60*1
       stay = True
       while time.time() < timeout and stay:
@@ -412,6 +452,7 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your untick command, please try again. If the issue persists, contact Valouz.")
 
 
+##Scraping
 @bot.command(help="Import your reading progress from PB", aliases=["p"])
 async def pbimport(ctx, username=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")): 
   try:
@@ -442,6 +483,17 @@ async def library(ctx, username=commands.parameter(default="", description="If y
     print(e)
     await ctx.send(f"Sorry **{ctx.author.name}**, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
 
+@bot.command(help="admin stuff, don't mind it", aliases=["z"])
+async def zadmin(ctx):
+  try:
+    if ctx.author.name != "valouzpepouze":
+      await ctx.send("You're not an admin")
+      return
+    await GH.check_green_cover_badge()
+    await ctx.send("Done")
+  except Exception as e:
+    print(e)
+    await ctx.send(f"Something went wronf admin")
 
 token = os.environ['TOKEN']
 bot.run(token)
