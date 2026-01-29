@@ -82,11 +82,23 @@ class Scraper:
     content = res.json()
     return(content['id'])
 
+  async def get_finished_of_user(self, user_id):
+    books = []
+    books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status=finished&page=1&sort_by=title&asc=true")
+    books_json = books_data.json()
+    user_books = books_json["user_books"]
+    page_count = books_json["total_pages"]
+    books += user_books
+    if page_count > 1:
+      for i in range(2, page_count + 1):
+        books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status=finished&page={i}&sort_by=title&asc=true")
+        books_json = books_data.json()["user_books"]
+        books += books_json
+    return books
+
   async def get_shelves_of_user(self, user_id):
-    filename = f"pdfs/library_{user_id}.pdf"
     statuses = ["tbr", "current", "finished", "dnf", "paused", "interested"]
     books = []
-    status = "finished"
     for status in statuses:
       books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status={status}&page=1&sort_by=title&asc=true")
       books_json = books_data.json()
@@ -98,7 +110,10 @@ class Scraper:
           books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status={status}&page={i}&sort_by=title&asc=true")
           books_json = books_data.json()["user_books"]
           books += books_json
+    return books
     
+  async def get_pdf_of_books(self, user_id, books):
+    filename = f"pdfs/library_{user_id}.pdf"
     data = [["Title", "Author", "Status", "Read Date", "Grade", "Review", "Shelves"]]
 
     for book in books:
@@ -153,3 +168,15 @@ class Scraper:
 
     return filename
 
+  async def get_books_of_pb_list(self, list_uuid):
+    books = []
+    list_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/lists/{list_uuid}/books?page=1&sort_by=added_at&asc=false")
+    list_json = list_data.json()
+    books = list_json["books"]
+    page_count = list_json["total_pages"]
+    if page_count > 1:
+      for i in range(2, page_count + 1):
+        books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{list_uuid}/user_books?status=finished&page={i}&sort_by=title&asc=true")
+        books_json = books_data.json()["books"]
+        books += books_json
+    return books
