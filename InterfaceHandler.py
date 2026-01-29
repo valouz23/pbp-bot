@@ -34,6 +34,26 @@ channel_names = [
   "Bot Conversing"
 ]
 
+async def print_item_page(ctx, items, page_nb, nb_total_pages, old_message, print_type):
+    message_content = ""
+    if print_type == "badge":
+      for item in items:
+        if item.name != "goosie_coffee":
+          message_content += f"{item.discord_name} {item.description}\n"
+    if print_type == "book":
+      for item in items:
+        message_content += f"**{item.title}** by *{item.author}*\n"
+    message_content += f"page {page_nb}/{nb_total_pages}"
+    if old_message == "":
+      message = await ctx.send(message_content)
+    else:
+      message = await old_message.edit(content=message_content)
+    await message.add_reaction(prev_emoji)
+    await message.add_reaction(next_emoji)
+    
+    return message
+
+
 class InterfaceHandler:
   def __init__(self, bot):
     self.next_emoji = "▶️"
@@ -74,7 +94,7 @@ class InterfaceHandler:
   async def wait_for_message(self, ctx):
     def check(msg):
       return msg.author == ctx.author
-    msg = await bot.wait_for("message", check=check)
+    msg = await self.bot.wait_for("message", check=check)
     return msg.content
 
   async def wait_for_reaction(self, ctx, message_id):
@@ -122,7 +142,7 @@ class InterfaceHandler:
         last_item = len(list_items)
       items_in_page = list_items[first_item: last_item]
 
-      message = await self.print_item_page(ctx, items_in_page, page_nb, nb_total_pages, message, print_type)
+      message = await print_item_page(ctx, items_in_page, page_nb, nb_total_pages, message, print_type)
       reaction = await self.wait_for_reaction(ctx, message.id)
       emoji_reaction = str(reaction)
       if emoji_reaction == self.prev_emoji:
@@ -134,27 +154,6 @@ class InterfaceHandler:
         page_nb = nb_total_pages
       await message.remove_reaction(self.next_emoji, ctx.author)
       await message.remove_reaction(self.prev_emoji, ctx.author)
-
-  async def print_item_page(self, ctx, items, page_nb, nb_total_pages, old_message, print_type):
-      message_content = ""
-      if print_type == "badge":
-        for item in items:
-          if item.name != "goosie_coffee":
-            message_content += f"{item.discord_name} {item.description}\n"
-      if print_type == "book":
-        for item in items:
-          message_content += f"**{item.title}** by *{item.author}*\n"
-      message_content += f"page {page_nb}/{nb_total_pages}"
-      if old_message == "":
-        message = await ctx.send(message_content)
-      else:
-        message = await old_message.edit(content=message_content)
-      await message.add_reaction(prev_emoji)
-      await message.add_reaction(next_emoji)
-      
-      return message
-
-
 
   async def show_user_badges(self, ctx, user_name):
     (bingo_badges, special_badges, planktonn_badges) = GH.get_user_badges(user_name)
@@ -196,5 +195,3 @@ class InterfaceHandler:
         if reaction["valid"]:
           return reaction["genre"]
       return ""
-      
-      
