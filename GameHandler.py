@@ -266,7 +266,7 @@ class GameHandler:
     user_books = await Scraper.get_finished_of_user(pb_id)
     lists = DH.basic_select("*", "pb_list")
     for list_item in lists:
-      list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item["id"]}'")
+      list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item['id']}'")
       book_count = 0
       for book in user_books:
         book_item = {"book_uuid": book["book_uuid"] }
