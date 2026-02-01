@@ -212,7 +212,7 @@ class Scraper:
                   await save_book(title, author, year, uuid)
                 else:
                   book = book[0]
-                  uuid_query = f"UPDATE book SET uuid = '{item["book"]["uuid"]}' WHERE id = {book['id']};"
+                  uuid_query = f"UPDATE book SET uuid = '{item['book']['uuid']}' WHERE id = {book['id']};"
                   read_date_query = f"UPDATE user_books SET read_date = '{read_date}' WHERE book_id = {book['id']};"
                   db = DH.create_connection()
                   cursor = db.cursor()
