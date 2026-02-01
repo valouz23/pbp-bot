@@ -177,7 +177,7 @@ class Scraper:
     page_count = list_json["total_pages"]
     if page_count > 1:
       for i in range(2, page_count + 1):
-        books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{list_uuid}/user_books?status=finished&page={i}&sort_by=title&asc=true")
+        books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/lists/{list_uuid}/books?page={i}&sort_by=added_at&asc=false")
         books_json = books_data.json()["books"]
         books += books_json
     return books
