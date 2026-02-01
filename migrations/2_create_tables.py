@@ -49,3 +49,52 @@ create_table(
     ("description", "VARCHAR(250)")
   ]
 )
+
+create_table(
+  "greenbooks",
+  [
+    ("book_id", "INT")
+  ]
+)
+
+create_table(
+  "word",
+  [
+    ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
+    ("str", "VARCHAR(50) NOT NULL"),
+    ("user_id", "INT NOT NULL")
+  ]
+)
+
+create_table(
+  "pb_list",
+  [
+    ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
+    ("name", "VARCHAR(250) NOT NULL"),
+    ("badge_name", "varchar(100) NOT NULL,")
+  ]
+)
+
+create_table(
+  "pb_list_books",
+  [
+    ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
+    ("list_id", "INT NOT NULL"),
+    ("book_id", "INT NOT NULL,"),
+    ("list_uuid", "varchar(100) NOT NULL")
+  ]
+)
+
+# CREATE TABLE pb_list (
+# 	id INT auto_increment NOT NULL,
+# 	name varchar(250) NOT NULL,
+# 	badge_name varchar(100) NOT NULL,
+# 	CONSTRAINT pb_list_pk PRIMARY KEY (id)
+# )
+
+# CREATE TABLE pb_list_books (
+# 	id INT auto_increment NOT NULL,
+# 	list_id INT NOT NULL,
+# 	book_id INT NOT NULL,
+# 	CONSTRAINT pb_list_books_pk PRIMARY KEY (id)
+# )

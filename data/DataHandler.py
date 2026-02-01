@@ -118,7 +118,7 @@ class DataHandler:
       where_clause = f"id = '{book_id}'"
       book_data = self.where_select("*", "book", where_clause)
       book_data = book_data[0]
-      book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"])
+      book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"], book_data["uuid"])
       books.append(book)
     return books
 
@@ -169,7 +169,7 @@ class DataHandler:
     where_clause = f"user_id = {user_id} AND book_id = {book_id}"
     has_read = self.where_select("*", "user_books", where_clause)
     if len(has_read) == 0:
-      self.basic_insert("user_books", "(user_id, book_id)", f"('{user_id}','{book_id}')")
+      self.basic_insert("user_books", "(user_id, book_id, read_date)", f"('{user_id}','{book_id}', '')")
 
 
   def get_badge(self, name):
