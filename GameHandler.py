@@ -297,7 +297,7 @@ class GameHandler:
       for book in list_books:
         book_item = {"book_uuid": book["uuid"]}
         if book_item not in known_books:
-          data = f"('{list_item['id']}','{book["uuid"]}')"
+          data = f"('{list_item['id']}','{book['uuid']}')"
           DH.basic_insert("pb_list_books", "(list_id, book_uuid)", data)
 
   async def import_books(self, username, pb_name=''):
