@@ -163,9 +163,9 @@ class InterfaceHandler:
     message_content += f"\n\nHere are their super special squirrel badges :\n"
     for badge in special_badges:
       message_content += f" {badge.discord_name} "
-    # message_content += f"\n\nHere are their Planktonn designed badges :\n"
-    # for badge in planktonn_badges:
-    #   message_content += f" {badge.discord_name} "
+    message_content += f"\n\nHere are their Planktonn designed badges :\n"
+    for badge in planktonn_badges:
+      message_content += f" {badge.discord_name} "
     message_content += f"\n\nIf you want more infos specific to bingo cards, use **!cardinfo**.\nIf you want infos on books read, use **!books**.\nIf you want explanations on the badges' significance, use **!badges**"
     await ctx.send(message_content)
     

@@ -259,24 +259,6 @@ class GameHandler:
         DH.basic_delete("user_badges", where_clause_user_badge)
         await ctx.send(f"Okay **{username}**, your {badge.discord_name} badge has been removed :)")
 
-  async def check_green_cover_badge(self):
-    book_ids = DH.basic_select("book_id", "greenbooks")
-    users = DH.basic_select("id, name", "user")
-    badge = DH.get_badge("read_green")
-    for item in users:
-      read_green = False
-      user = DH.get_user(item["name"])
-      dt.strptime("10/12/13", "%m/%d/%y")
-      books = DH.where_select("book_id", "user_books", f"user_id = '{item['id']}' and read_date < 02/01/2026")
-      i = 0
-      n = len(books)
-      while not read_green and i<n:
-        if books[i] in book_ids:
-          read_green = True
-        i += 1
-      if read_green:
-        DH.give_badge_to_user(user, badge)
-
   async def check_list_badges(self, username):
     user = DH.get_user(username)
     pb_id = await Scraper.get_user_pb_id(user.pb_name)
@@ -321,7 +303,7 @@ class GameHandler:
   async def import_books(self, username, pb_name=''):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":
-      message = f"Sorry **{username}**, I need a valid pb username. Make sure you took cap letters into account."
+      message = f"Sorry **{username}**, I need a valid pb username. You need to specify it after the command like '!pbimport my_pb_username'. Make sure you take cap letters into account. Once you've done it, you don't have to say it again and can use the command alone :)"
       books = []
     else:
       if pb_name != "":

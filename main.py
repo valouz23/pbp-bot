@@ -204,7 +204,7 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
 
 
 ##Scraping
-@bot.command(help="Import your reading progress from PB", aliases=["p"])
+@bot.command(help="Import your reading progress from PB.", aliases=["p"])
 async def pbimport(ctx, username=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")): 
   try:
     if IH.channel_is_not_okay(ctx):
@@ -243,16 +243,15 @@ async def zadmin(ctx):
     if ctx.author.name != "valouzpepouze":
       await ctx.send("You're not an admin")
       return
-    await GH.check_green_cover_badge()
     await GH.update_pb_lists_content()
     await ctx.send("Done")
   except Exception as e:
     print(e)
     await ctx.send(f"Something went wronf admin")
 
-@bot.command(help="for testing purposes, don't mind me")
-async def test(ctx):
-  await Scraper.add_read_date_and_uuid()
+# @bot.command(help="for testing purposes, don't mind me")
+# async def test(ctx):
+#   await Scraper.add_read_date_and_uuid()
 
 token = os.environ['TOKEN']
 bot.run(token)
