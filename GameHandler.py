@@ -303,7 +303,7 @@ class GameHandler:
   async def import_books(self, username, pb_name=''):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":
-      message = f"Sorry **{username}**, I need a valid pb username. Make sure you took cap letters into account."
+      message = f"Sorry **{username}**, I need a valid pb username. You need to specify it after the command like '!pbimport my_pb_username'. Make sure you take cap letters into account. Once you've done it, you don't have to say it again and can use the command alone :)"
       books = []
     else:
       if pb_name != "":

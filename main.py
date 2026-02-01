@@ -204,7 +204,7 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
 
 
 ##Scraping
-@bot.command(help="Import your reading progress from PB", aliases=["p"])
+@bot.command(help="Import your reading progress from PB.", aliases=["p"])
 async def pbimport(ctx, username=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")): 
   try:
     if IH.channel_is_not_okay(ctx):
