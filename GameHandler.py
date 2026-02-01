@@ -1,6 +1,7 @@
 from datetime import datetime
 from data.DataHandler import DataHandler
 from Scraper import Scraper
+from datetime import datetime as dt
 
 thumbs_up_emoji = "👍"
 thumbs_down_emoji = "👎"
@@ -194,10 +195,12 @@ class GameHandler:
     new_badge = DH.get_badge(badge_type + "_read")
     user_badges = DH.get_user_badges(user)
     current_badges = []
+    current_badges_ids = []
     for item in user_badges:
       if "_read" in item.name:
-        current_badges.append(item.id)
-    if new_badge.id not in current_badges:
+        current_badges.append(item)
+        current_badges_ids.append(item.id)
+    if new_badge.id not in current_badges_ids:
       for current_badge in current_badges:
         DH.take_badge_from_user(user, current_badge)
       has_new_badge = DH.give_badge_to_user(user, new_badge)
@@ -263,7 +266,8 @@ class GameHandler:
     for item in users:
       read_green = False
       user = DH.get_user(item["name"])
-      books = DH.where_select("book_id", "user_books", f"user_id = '{item['id']}'")
+      dt.strptime("10/12/13", "%m/%d/%y")
+      books = DH.where_select("book_id", "user_books", f"user_id = '{item['id']}' and read_date < 02/01/2026")
       i = 0
       n = len(books)
       while not read_green and i<n:
@@ -272,24 +276,20 @@ class GameHandler:
         i += 1
       if read_green:
         DH.give_badge_to_user(user, badge)
-  
+
   async def check_list_badges(self, username):
     user = DH.get_user(username)
-    pb_id = user.pb_id
-    if pb_id == "":
-      pb_id = await Scraper.get_user_pb_id(user.pb_name)
-      DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
+    pb_id = await Scraper.get_user_pb_id(user.pb_name)
+    DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
     user_books = await Scraper.get_finished_of_user(pb_id)
     lists = DH.basic_select("*", "pb_list")
     for list_item in lists:
       list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item["id"]}'")
       book_count = 0
-      print(list_books)
       for book in user_books:
-        print(book["uuid"])
-        if {"book_uuid": book["uuid"] } in list_books:
+        book_item = {"book_uuid": book["book_uuid"] }
+        if book_item in list_books:
           book_count += 1
-      print(book_count)
       new_badge = False
       if book_count >14:
         badge = DH.get_badge(list_item["badge_name"] + "_gold")
@@ -302,14 +302,22 @@ class GameHandler:
         new_badge = True
       if new_badge:
         DH.give_badge_to_user(user, badge)
-        
+        return(new_badge, badge)
+      return(new_badge, "")
+
+
+  ## Scraper involved    
   async def update_pb_lists_content(self):
     lists = DH.basic_select("*", "pb_list")
     for list_item in lists:
-      list_books = Scraper.get_books_of_pb_list(list_item["list_uuid"])
-      print(list_item)
+      list_books = await Scraper.get_books_of_pb_list(list_item["uuid"])
+      known_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = {list_item['id']}")
+      for book in list_books:
+        book_item = {"book_uuid": book["uuid"]}
+        if book_item not in known_books:
+          data = f"('{list_item['id']}','{book["uuid"]}')"
+          DH.basic_insert("pb_list_books", "(list_id, book_uuid)", data)
 
-  ## Scraper involved
   async def import_books(self, username, pb_name=''):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":

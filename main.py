@@ -6,6 +6,7 @@ import math
 from discord.ext import commands
 from GameHandler import GameHandler
 from InterfaceHandler import InterfaceHandler
+from Scraper import Scraper
 
 exec(open("env.py").read())
 
@@ -15,6 +16,8 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 GH = GameHandler()
 IH = InterfaceHandler(bot)
+Scraper = Scraper()
+
 genre_names = []
 for item in GH.genres:
   genre_names.append(item["name"])
@@ -208,11 +211,14 @@ async def pbimport(ctx, username=commands.parameter(default="", description="If 
       return
     user_name = ctx.author.name
     await ctx.send(f"No problem **{user_name}** ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
-    res = await GH.import_books(user_name, username)
-    await ctx.send(res[0])
-    await GH.check_books_read_badge(ctx, user_name, len(res[1]))
+    import_res = await GH.import_books(user_name, username)
+    await ctx.send(import_res[0])
+    await GH.check_books_read_badge(ctx, user_name, len(import_res[1]))
     GH.give_participation_badge(user_name)
-    await IH.print_item_list(ctx, res[1], "book", user_name)
+    list_res = await GH.check_list_badges(user_name)
+    if list_res[0]:
+      await ctx.send(f"Congrats {user_name} ! You've won the {list_res[1].discord_name} badge !")
+    await IH.print_item_list(ctx, import_res[1], "book", user_name)
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
@@ -238,10 +244,15 @@ async def zadmin(ctx):
       await ctx.send("You're not an admin")
       return
     await GH.check_green_cover_badge()
+    await GH.update_pb_lists_content()
     await ctx.send("Done")
   except Exception as e:
     print(e)
     await ctx.send(f"Something went wronf admin")
+
+@bot.command(help="for testing purposes, don't mind me")
+async def test(ctx):
+  await Scraper.add_read_date_and_uuid()
 
 token = os.environ['TOKEN']
 bot.run(token)
