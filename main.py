@@ -243,16 +243,15 @@ async def zadmin(ctx):
     if ctx.author.name != "valouzpepouze":
       await ctx.send("You're not an admin")
       return
-    await GH.check_green_cover_badge()
     await GH.update_pb_lists_content()
     await ctx.send("Done")
   except Exception as e:
     print(e)
     await ctx.send(f"Something went wronf admin")
 
-@bot.command(help="for testing purposes, don't mind me")
-async def test(ctx):
-  await Scraper.add_read_date_and_uuid()
+# @bot.command(help="for testing purposes, don't mind me")
+# async def test(ctx):
+#   await Scraper.add_read_date_and_uuid()
 
 token = os.environ['TOKEN']
 bot.run(token)
