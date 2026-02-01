@@ -266,7 +266,7 @@ class GameHandler:
     user_books = await Scraper.get_finished_of_user(pb_id)
     lists = DH.basic_select("*", "pb_list")
     for list_item in lists:
-      list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item["id"]}'")
+      list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item['id']}'")
       book_count = 0
       for book in user_books:
         book_item = {"book_uuid": book["book_uuid"] }
@@ -297,7 +297,7 @@ class GameHandler:
       for book in list_books:
         book_item = {"book_uuid": book["uuid"]}
         if book_item not in known_books:
-          data = f"('{list_item['id']}','{book["uuid"]}')"
+          data = f"('{list_item['id']}','{book['uuid']}')"
           DH.basic_insert("pb_list_books", "(list_id, book_uuid)", data)
 
   async def import_books(self, username, pb_name=''):
