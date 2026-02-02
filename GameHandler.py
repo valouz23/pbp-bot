@@ -273,7 +273,6 @@ class GameHandler:
         book_item = {"book_uuid": book["book_uuid"] }
         if book_item in list_books:
           book_count += 1
-      print(book_count)
       new_badge = False
       if book_count >14:
         badge = DH.get_badge(list_item["badge_name"] + "_gold")
