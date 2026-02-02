@@ -265,6 +265,7 @@ class GameHandler:
     DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
     user_books = await Scraper.get_finished_of_user(pb_id)
     lists = DH.basic_select("*", "pb_list")
+    new_badges = []
     for list_item in lists:
       list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item['id']}'")
       book_count = 0
@@ -272,6 +273,7 @@ class GameHandler:
         book_item = {"book_uuid": book["book_uuid"] }
         if book_item in list_books:
           book_count += 1
+      print(book_count)
       new_badge = False
       if book_count >14:
         badge = DH.get_badge(list_item["badge_name"] + "_gold")
@@ -284,8 +286,8 @@ class GameHandler:
         new_badge = True
       if new_badge:
         DH.give_badge_to_user(user, badge)
-        return(new_badge, badge)
-      return(new_badge, "")
+        new_badge.append(badge)
+    return(new_badges)
 
 
   ## Scraper involved    

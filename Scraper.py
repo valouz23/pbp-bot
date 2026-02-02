@@ -75,7 +75,6 @@ class Scraper:
           for item in books:
             if item not in res:
               res.append(item)
-          print('gggggggggggggggggggggggggggggggg')
           return res
 
   async def get_user_pb_id(self, pb_name):
