@@ -213,12 +213,14 @@ async def pbimport(ctx, username=commands.parameter(default="", description="If 
     await ctx.send(f"No problem **{user_name}** ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
     import_res = await GH.import_books(user_name, username)
     await ctx.send(import_res[0])
-    await GH.check_books_read_badge(ctx, user_name, len(import_res[1]))
-    GH.give_participation_badge(user_name)
-    list_res = await GH.check_list_badges(user_name)
-    if list_res[0]:
-      await ctx.send(f"Congrats {user_name} ! You've won the {list_res[1].discord_name} badge !")
-    await IH.print_item_list(ctx, import_res[1], "book", user_name)
+    if len(import_res[1]) != 0:
+      await GH.check_books_read_badge(ctx, user_name, len(import_res[1]))
+      GH.give_participation_badge(user_name)
+      list_res = await GH.check_list_badges(user_name)
+      if len(list_res) != 0:
+        for badge in list_res:
+          await ctx.send(f"Congrats {user_name} ! You've won the {badge.discord_name} badge !")
+      await IH.print_item_list(ctx, import_res[1], "book", user_name)
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
