@@ -267,25 +267,30 @@ class GameHandler:
     lists = DH.basic_select("*", "pb_list")
     new_badges = []
     for list_item in lists:
+      badge_gold = DH.get_badge(list_item["badge_name"] + "_gold")
+      badge_silver = DH.get_badge(list_item["badge_name"] + "_silver")
+      badge_bronze = DH.get_badge(list_item["badge_name"] + "_bronze")
       list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item['id']}'")
       book_count = 0
       for book in user_books:
         book_item = {"book_uuid": book["book_uuid"] }
         if book_item in list_books:
           book_count += 1
-      new_badge = False
-      if book_count >14:
-        badge = DH.get_badge(list_item["badge_name"] + "_gold")
-        new_badge = True
-      elif book_count >9:
-        badge = DH.get_badge(list_item["badge_name"] + "_silver")
-        new_badge = True
-      elif book_count >4:
-        badge = DH.get_badge(list_item["badge_name"] + "_bronze")
-        new_badge = True
-      if new_badge:
-        DH.give_badge_to_user(user, badge)
-        new_badges.append(badge)
+      badge = ""
+      if book_count > 14:
+        badge = badge_gold
+      elif book_count > 9:
+        badge = badge_silver
+      elif book_count > 4:
+        badge = badge_bronze
+      if badge != "":
+        owned_badges = DH.where_select('*', "user_badges", f"user_id = '{user.id}' and badge_id in {[badge_gold.id, badge_silver.id, badge_bronze.id]}")
+        for owned_badge in owned_badges:
+          if owned_badge['badge_id'] != badge.id:
+            DH.basic_delete("user_badges", f"id = '{owned_badge['id']}'")
+        new_badge = DH.give_badge_to_user(user, badge)
+        if new_badge:
+          new_badges.append(badge)
     return(new_badges)
 
 
