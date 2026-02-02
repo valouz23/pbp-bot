@@ -277,10 +277,10 @@ class GameHandler:
       if book_count >14:
         badge = DH.get_badge(list_item["badge_name"] + "_gold")
         new_badge = True
-      if book_count >9:
+      elif book_count >9:
         badge = DH.get_badge(list_item["badge_name"] + "_silver")
         new_badge = True
-      if book_count >4:
+      elif book_count >4:
         badge = DH.get_badge(list_item["badge_name"] + "_bronze")
         new_badge = True
       if new_badge:
