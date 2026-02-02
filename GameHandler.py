@@ -284,7 +284,7 @@ class GameHandler:
       elif book_count > 4:
         badge = badge_bronze
       if badge != "":
-        owned_badges = DH.where_select('*', "user_badges", f"user_id = '{user.id}' and badge_id in {[badge_gold.id, badge_silver.id, badge_bronze.id]}")
+        owned_badges = DH.where_select('*', "user_badges", f"user_id = '{user.id}' and badge_id in ({badge_gold.id}, {badge_silver.id}, {badge_bronze.id})")
         for owned_badge in owned_badges:
           if owned_badge['badge_id'] != badge.id:
             DH.basic_delete("user_badges", f"id = '{owned_badge['id']}'")

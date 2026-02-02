@@ -213,9 +213,9 @@ async def pbimport(ctx, username=commands.parameter(default="", description="If 
     await ctx.send(f"No problem **{user_name}** ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
     import_res = await GH.import_books(user_name, username)
     if len(import_res[1]) != 0:
+      list_res = await GH.check_list_badges(user_name)
       await GH.check_books_read_badge(ctx, user_name, len(import_res[1]))
       GH.give_participation_badge(user_name)
-      list_res = await GH.check_list_badges(user_name)
       await ctx.send(import_res[0])
       if len(list_res) != 0:
         for badge in list_res:
