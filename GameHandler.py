@@ -286,7 +286,7 @@ class GameHandler:
         new_badge = True
       if new_badge:
         DH.give_badge_to_user(user, badge)
-        new_badge.append(badge)
+        new_badges.append(badge)
     return(new_badges)
 
 
