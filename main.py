@@ -74,7 +74,7 @@ async def goosie(ctx, user: discord.Member=None):
 @bot.command(help="Get explanation on what badge is what", aliases=["ba"])
 async def badges(ctx):
   badges = GH.get_all_active_badges()
-  await IH.print_item_list(ctx, badges, "badge")
+  await IH.print_item_list(ctx, IH.remake_badge_list(badges), "badge")
 
 @bot.command(help="Get bingo infos on a user", aliases=["i"])
 async def info(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want infos on. Default is you")):

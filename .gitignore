@@ -1,5 +1,5 @@
 data/*.json
-env.py
+*env.py
 *.pyc
 */pycache/*
 requirements.txt
