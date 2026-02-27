@@ -160,17 +160,19 @@ async def tick(ctx, genre=commands.parameter(default="", description="You can sp
       timeout = time.time() + 60*1
       while time.time() < timeout:
         response_msg = await IH.wait_for_message(ctx)
-        prompt_nb = int(response_msg)
-        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-        else:
-          message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
-          await ctx.send(message)
-          await GH.check_every_genre_badge(ctx, ctx.author.name)
-          await GH.check_card_full(ctx, ctx.author.name, genre)
-          GH.give_participation_badge(ctx.author.name)
-  except ValueError as v:
-    print(v)
+        response_msg_split = response_msg.split(",")
+        for res in response_msg_split:
+          try:
+            prompt_nb = int(res)
+            if prompt_nb > 0 and prompt_nb <= nb_total_prompts:
+              message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
+              await ctx.send(message)
+              await GH.check_every_genre_badge(ctx, ctx.author.name)
+              await GH.check_card_full(ctx, ctx.author.name, genre)
+              GH.give_participation_badge(ctx.author.name)
+          except ValueError as v:
+            if '!' in response_msg:
+              return
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your tickbox command, please try again. If the issue persists, contact Valouz.")
@@ -187,17 +189,19 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
       timeout = time.time() + 60*1
       while time.time() < timeout:
         response_msg = await IH.wait_for_message(ctx)
-        prompt_nb = int(response_msg)
-        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-        else:
-          message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
-          await ctx.send(message)
-          await GH.check_card_full(ctx, ctx.author.name, genre)
-          await GH.check_every_genre_badge(ctx, ctx.author.name)
-      GH.give_participation_badge(ctx.author.name)
-  except ValueError as v:
-    print(v)
+        response_msg_split = response_msg.split(",")
+        for res in response_msg_split:
+          try:
+            prompt_nb = int(res)
+            if prompt_nb > 0 and prompt_nb <= nb_total_prompts:
+              message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
+              await ctx.send(message)
+              await GH.check_every_genre_badge(ctx, ctx.author.name)
+              await GH.check_card_full(ctx, ctx.author.name, genre)
+              GH.give_participation_badge(ctx.author.name)
+          except ValueError as v:
+            if '!' in response_msg:
+              return
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your untick command, please try again. If the issue persists, contact Valouz.")

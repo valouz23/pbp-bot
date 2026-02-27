@@ -170,7 +170,7 @@ class InterfaceHandler:
       nb_total_prompts = 25
     else:
       nb_total_prompts = 9
-    message_content = f"Okay **{ctx.author.name}** sooooo... What prompt are we talking about ? Respond with the corresponding number please :\n"
+    message_content = f"Okay **{ctx.author.name}** sooooo... What prompt are we talking about ? Respond with the corresponding number please (you can say multiple at once, but make sure you separate them with a comma like 1,3,4 for instance) :\n"
     await ctx.send(message_content)
     lines = GH.get_card_info(ctx.author.name, genrename)
     for i in range(len(lines)):
