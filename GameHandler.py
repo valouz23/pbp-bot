@@ -170,6 +170,14 @@ class GameHandler:
         DH.basic_delete("word", f"id = {item['id']}")
     DH.basic_insert("word", "(str, user_id)", f"('{word}', '{user.id}')")
 
+  def user_consented(self, name):
+    user = DH.get_user(name)
+    return user.dm_consent
+
+  def user_gives_consent(self, username):
+    user = DH.get_user(username)
+    DH.basic_update("user", "dm_consent = 1", f"id = {user.id}")
+  
   async def check_books_read_badge(self, ctx, username, nb_read):
     if nb_read < 5:
       return

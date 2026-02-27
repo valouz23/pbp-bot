@@ -52,22 +52,33 @@ async def goosie(ctx, user: discord.Member=None):
   badge = GH.bought_goosie_coffee(user.name)
   await ctx.send(f"Congrats to {user} ! You've won the {badge.discord_name} badge, for buying goosie a :coffee:")
 
-# @bot.command(help="It's a secret ;) Try it and see what happens (you'll get a dm by bot that'll explain everything)")
-# async def secret(ctx):
-#   try:
-#     user = ctx.author
-#     await user.send(f"Hello {user.name} ! In order to prepare some super secret badge giveaway, we need your help. I'll just need you to give me a secret word (don't tell it to anyone else !). For this to work best, it needs to be a somewhat common word, but not so common that someone else might pick it. You can change your secret word whenever you want by using the command again. Okay, now you can tell me by responding to this message in the next minute ! If you need more time to think, take it, and then just reuse the command ^^")
-#     timeout = time.time() + 60*1
-#     def check(msg):
-#       return msg.author == ctx.author and ("Direct Message" in str(msg.channel))
-#     msg = await bot.wait_for("message", check=check, timeout=timeout)
-    
-#     GH.save_secret_word(ctx.author.name, msg.content)
-    
-#     await user.send(f"Thank you for participating ! I noted the word **{msg.content}** for you ! You can change it anytime by reusing the *!secret* command ^^")
-#   except Exception as e:
-#     print(e)
-#     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your bingo command, please try again. If the issue persists, contact Valouz.")
+@bot.command(help="It's a secret ;) Try it and see what happens")
+async def secret(ctx):
+  try:
+    user = ctx.author
+    if not GH.user_consented(user.name):
+      ask_consent = await ctx.send(f"Okay, **{user.name}**, i need to DM you to send you the super secret instructions (it's not much, but it's secret). Are you comfortable with me DMing you ?\nReact with {IH.prev_emoji} for **no** and {IH.next_emoji} for **yes**.\n(Note that if you say yes, i'll remember and won't ask you again so you don't have to respond every time there is a command that needs DMing. But if you want to unconsent, just ask Valouz and she'll take care of it)")
+      await ask_consent.add_reaction(IH.prev_emoji)
+      await ask_consent.add_reaction(IH.next_emoji)
+      reaction = await IH.wait_for_reaction(ctx, ask_consent.id)
+      emoji_reaction = str(reaction)
+      if emoji_reaction == IH.prev_emoji:
+        await ctx.send(f"Okay **{user.name}** no problem. If you still want to participate in this and just don't want my dm (🥲), you can DM Valouz about it.")
+      if emoji_reaction == IH.next_emoji:
+        GH.user_gives_consent(user.name)
+    if GH.user_consented(user.name):
+      await user.send(f"Hello ! In order to prepare some super secret badge giveaway, we need your help. I'll just need you to give me a secret word (don't tell it to anyone else !).\nFor this to work best, it needs to be a somewhat common word, but not so common that someone else might pick it. You can change your secret word whenever you want by using the command again.\nOkay, now you can tell me by responding to this message in the next minute ! If you need more time to think, take it, and then just reuse the command ^^")
+      timeout = time.time() + 60*1
+      def check(msg):
+        return msg.author == ctx.author and ("Direct Message" in str(msg.channel))
+      msg = await bot.wait_for("message", check=check, timeout=timeout)
+      
+      GH.save_secret_word(ctx.author.name, msg.content)
+      
+      await user.send(f"Thank you for participating ! I noted the word **{msg.content}** for you ! You can change it anytime by reusing the *!secret* command ^^")
+  except Exception as e:
+    print(e)
+    # await user.send(f"Sorry {ctx.author.name}, something went wrong with your bingo command, please try again. If the issue persists, contact Valouz.")
 
 
 ## infos
