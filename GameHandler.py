@@ -166,8 +166,8 @@ class GameHandler:
     user = DH.get_user(username)
     words = DH.where_select("*", "word", f"user_id = '{user.id}'")
     if len(words) > 0:
-      for word in words:
-        DH.basic_delete("table", f"id = {word.id}")
+      for item in words:
+        DH.basic_delete("word", f"id = {item['id']}")
     DH.basic_insert("word", "(str, user_id)", f"('{word}', '{user.id}')")
 
   async def check_books_read_badge(self, ctx, username, nb_read):

@@ -52,12 +52,12 @@ async def goosie(ctx, user: discord.Member=None):
   badge = GH.bought_goosie_coffee(user.name)
   await ctx.send(f"Congrats to {user} ! You've won the {badge.discord_name} badge, for buying goosie a :coffee:")
 
-# @bot.command(help="It's a secret ;) Try it and see what happens")
+# @bot.command(help="It's a secret ;) Try it and see what happens (you'll get a dm by bot that'll explain everything)")
 # async def secret(ctx):
 #   try:
 #     user = ctx.author
+#     await user.send(f"Hello {user.name} ! In order to prepare some super secret badge giveaway, we need your help. I'll just need you to give me a secret word (don't tell it to anyone else !). For this to work best, it needs to be a somewhat common word, but not so common that someone else might pick it. You can change your secret word whenever you want by using the command again. Okay, now you can tell me by responding to this message in the next minute ! If you need more time to think, take it, and then just reuse the command ^^")
 #     timeout = time.time() + 60*1
-#     await user.send(f"Hello {user.name} ! In order to prepare some super secret badge giveaway, we need your help. I'll just need you to give me a secret word (don't tell it to anyone else !). For this to work best, it needs to be a somewhat common word, but not so common that someone else might pick it. You can change your secret word whenever you want by using the command again. Okay, now you can tell me by responding to this message in the next minute !")
 #     def check(msg):
 #       return msg.author == ctx.author and ("Direct Message" in str(msg.channel))
 #     msg = await bot.wait_for("message", check=check, timeout=timeout)
