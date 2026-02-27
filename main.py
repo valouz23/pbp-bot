@@ -52,12 +52,12 @@ async def goosie(ctx, user: discord.Member=None):
   badge = GH.bought_goosie_coffee(user.name)
   await ctx.send(f"Congrats to {user} ! You've won the {badge.discord_name} badge, for buying goosie a :coffee:")
 
-# @bot.command(help="It's a secret ;) Try it and see what happens")
+# @bot.command(help="It's a secret ;) Try it and see what happens (you'll get a dm by bot that'll explain everything)")
 # async def secret(ctx):
 #   try:
 #     user = ctx.author
+#     await user.send(f"Hello {user.name} ! In order to prepare some super secret badge giveaway, we need your help. I'll just need you to give me a secret word (don't tell it to anyone else !). For this to work best, it needs to be a somewhat common word, but not so common that someone else might pick it. You can change your secret word whenever you want by using the command again. Okay, now you can tell me by responding to this message in the next minute ! If you need more time to think, take it, and then just reuse the command ^^")
 #     timeout = time.time() + 60*1
-#     await user.send(f"Hello {user.name} ! In order to prepare some super secret badge giveaway, we need your help. I'll just need you to give me a secret word (don't tell it to anyone else !). For this to work best, it needs to be a somewhat common word, but not so common that someone else might pick it. You can change your secret word whenever you want by using the command again. Okay, now you can tell me by responding to this message in the next minute !")
 #     def check(msg):
 #       return msg.author == ctx.author and ("Direct Message" in str(msg.channel))
 #     msg = await bot.wait_for("message", check=check, timeout=timeout)
@@ -74,7 +74,7 @@ async def goosie(ctx, user: discord.Member=None):
 @bot.command(help="Get explanation on what badge is what", aliases=["ba"])
 async def badges(ctx):
   badges = GH.get_all_active_badges()
-  await IH.print_item_list(ctx, badges, "badge")
+  await IH.print_item_list(ctx, IH.remake_badge_list(badges), "badge")
 
 @bot.command(help="Get bingo infos on a user", aliases=["i"])
 async def info(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want infos on. Default is you")):
@@ -160,17 +160,19 @@ async def tick(ctx, genre=commands.parameter(default="", description="You can sp
       timeout = time.time() + 60*1
       while time.time() < timeout:
         response_msg = await IH.wait_for_message(ctx)
-        prompt_nb = int(response_msg)
-        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-        else:
-          message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
-          await ctx.send(message)
-          await GH.check_every_genre_badge(ctx, ctx.author.name)
-          await GH.check_card_full(ctx, ctx.author.name, genre)
-          GH.give_participation_badge(ctx.author.name)
-  except ValueError as v:
-    print(v)
+        response_msg_split = response_msg.split(",")
+        for res in response_msg_split:
+          try:
+            prompt_nb = int(res)
+            if prompt_nb > 0 and prompt_nb <= nb_total_prompts:
+              message = GH.validate_prompt(ctx.author.name, genre, prompt_nb)
+              await ctx.send(message)
+              await GH.check_every_genre_badge(ctx, ctx.author.name)
+              await GH.check_card_full(ctx, ctx.author.name, genre)
+              GH.give_participation_badge(ctx.author.name)
+          except ValueError as v:
+            if '!' in response_msg:
+              return
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your tickbox command, please try again. If the issue persists, contact Valouz.")
@@ -187,17 +189,19 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
       timeout = time.time() + 60*1
       while time.time() < timeout:
         response_msg = await IH.wait_for_message(ctx)
-        prompt_nb = int(response_msg)
-        if prompt_nb < 0 or prompt_nb > nb_total_prompts:
-          await ctx.send("I'm sorry boo, I didn't get that. Please try again.")
-        else:
-          message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
-          await ctx.send(message)
-          await GH.check_card_full(ctx, ctx.author.name, genre)
-          await GH.check_every_genre_badge(ctx, ctx.author.name)
-      GH.give_participation_badge(ctx.author.name)
-  except ValueError as v:
-    print(v)
+        response_msg_split = response_msg.split(",")
+        for res in response_msg_split:
+          try:
+            prompt_nb = int(res)
+            if prompt_nb > 0 and prompt_nb <= nb_total_prompts:
+              message = GH.cancel_prompt(ctx.author.name, genre, prompt_nb)
+              await ctx.send(message)
+              await GH.check_every_genre_badge(ctx, ctx.author.name)
+              await GH.check_card_full(ctx, ctx.author.name, genre)
+              GH.give_participation_badge(ctx.author.name)
+          except ValueError as v:
+            if '!' in response_msg:
+              return
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your untick command, please try again. If the issue persists, contact Valouz.")

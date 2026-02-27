@@ -70,7 +70,7 @@ class GameHandler:
     genre = DH.get_genre(genrename)
     prompt = DH.get_prompt(genre, prompt_spot)
     DH.basic_insert("user_prompts", "(user_id, prompt_id)", f"('{user.id}', '{prompt.id}')")
-    return(f"Congrats to **{username}** on validating {prompt.description} !")
+    return(f"Congrats to **{username}** on validating box n°{prompt_spot} {prompt.description} !")
 
   def cancel_prompt(self, username, genrename, prompt_spot):
     user = DH.get_user(username)
@@ -78,7 +78,7 @@ class GameHandler:
     prompt = DH.get_prompt(genre, prompt_spot)
     where_clause = f"user_id = '{user.id}' AND prompt_id = '{prompt.id}'"
     DH.basic_delete("user_prompts", where_clause)
-    return(f"Okay **{username}**, I have successfully cancelled {prompt.description} prompt")
+    return(f"Okay **{username}**, I have successfully cancelled box n°{prompt_spot} {prompt.description}")
 
 
   ## Infos
@@ -166,8 +166,8 @@ class GameHandler:
     user = DH.get_user(username)
     words = DH.where_select("*", "word", f"user_id = '{user.id}'")
     if len(words) > 0:
-      for word in words:
-        DH.basic_delete("table", f"id = {word.id}")
+      for item in words:
+        DH.basic_delete("word", f"id = {item['id']}")
     DH.basic_insert("word", "(str, user_id)", f"('{word}', '{user.id}')")
 
   async def check_books_read_badge(self, ctx, username, nb_read):
@@ -252,12 +252,14 @@ class GameHandler:
     user_badge = DH.where_select("*", "user_badges", where_clause_user_badge)
     if is_full:
       if len(user_badge) == 0:
+        bingo_badge = DH.get_badge(genrename + "_bingo")
+        DH.basic_delete("user_badges", f"user_id = {user.id} and badge_id = {bingo_badge.id}")
         DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
         await ctx.send(f"Congrats **{username}** you've won the {badge.discord_name} badge !")
     else:
       if len(user_badge) > 0:
         DH.basic_delete("user_badges", where_clause_user_badge)
-        await ctx.send(f"Okay **{username}**, your {badge.discord_name} badge has been removed :)")
+        await ctx.send(f"Okay **{username}**, your {badge.discord_name} badge has been removed :). If you still have a bingo, you need to use the *!bingo* command to reclaim it.")
 
   async def check_list_badges(self, username):
     user = DH.get_user(username)
