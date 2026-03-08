@@ -44,7 +44,7 @@ class GameHandler:
       case "main":
         message = f"Congrats to **{username}** on your {badge.discord_name} bingo"        
       case "smut":
-        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo... you naughty lil' human :spankpeach:"
+        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo... you naughty lil' human <a:spankpeach:1430675333383848107>"
       case _:
         message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo"
     return message
