@@ -301,3 +301,5 @@ class InterfaceHandler:
         if reaction["valid"]:
           return reaction["genre"]
       return ""
+    else:
+      return genre
