@@ -64,7 +64,8 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("name", "VARCHAR(250) NOT NULL"),
-    ("badge_name", "varchar(100) NOT NULL")
+    ("badge_name", "varchar(100) NOT NULL"),
+    ("uuid", "VARCHAR(250) NOT NULL")
   ]
 )
 
