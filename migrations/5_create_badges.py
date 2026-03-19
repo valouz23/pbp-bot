@@ -37,9 +37,9 @@ badges = [
   ("planktonn_cooking_magic_bronze", "<:cooking_magic_bronze:1467190440288587958>", 1, "from the cooking is magic pb list"),
   ("planktonn_cooking_magic_silver", "<:cooking_magic_silver:1467190273699479552>", 1, "from the cooking is magic pb list"),
   ("planktonn_cooking_magic_gold", "<:cooking_magic_gold:1467190050675757301>", 1, "from the cooking is magic pb list"),
-  ("planktonn_death_personified_gold", "<:death_gold:1467189480917303316>", 1, "from the nice to meet you, I'm Death pb list"),
-  ("planktonn_death_personified_silver", "<:death_silver:1467189613960630564>", 1, "from the nice to meet you, I'm Death pb list"),
-  ("planktonn_death_personified_bronze", "<:death_bronze:1467189893162864842>", 1, "from the nice to meet you, I'm Death pb list"),
+  ("planktonn_death_personified_gold", "<:death_gold:1467189480917303316>", 1, "from the nice to meet you, I\'m Death pb list"),
+  ("planktonn_death_personified_silver", "<:death_silver:1467189613960630564>", 1, "from the nice to meet you, I\'m Death pb list"),
+  ("planktonn_death_personified_bronze", "<:death_bronze:1467189893162864842>", 1, "from the nice to meet you, I\'m Death pb list"),
   ("planktonn_marvelous_minibeasts_bronze", "<:bug_bronze:1467189078062661794>", 1, "from the marvelous minibeasts pb list"),
   ("planktonn_marvelous_minibeasts_silver", "<:bug_silver:1467189207234773083>", 1, "from the marvelous minibeasts pb list"),
   ("planktonn_marvelous_minibeasts_gold", "<:bug_gold:1467189341033074901>", 1, "from the marvelous minibeasts pb list"),
@@ -52,4 +52,4 @@ badges = [
 ]
 
 for item in badges:
-  basic_insert("badge", "(name, discord_name, is_active, description)", f"('{item[0]}','{item[1]}','{item[2]}','{item[3]}')")
+  basic_insert("badge", "(name, discord_name, is_active, description)", f"('{item[0]}','{item[1]}',{item[2]},'{item[3]}')")
