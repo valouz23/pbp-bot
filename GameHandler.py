@@ -1,7 +1,6 @@
 from datetime import datetime
 from data.DataHandler import DataHandler
 from Scraper import Scraper
-from datetime import datetime as dt
 
 thumbs_up_emoji = "👍"
 thumbs_down_emoji = "👎"
@@ -69,7 +68,9 @@ class GameHandler:
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
     prompt = DH.get_prompt(genre, prompt_spot)
-    DH.basic_insert("user_prompts", "(user_id, prompt_id)", f"('{user.id}', '{prompt.id}')")
+    prompts = DH.where_select("*", "user_prompts", f"user_id = {user.id} and prompt_id = {prompt.id}")
+    if len(prompts) == 0:
+      DH.basic_insert("user_prompts", "(user_id, prompt_id)", f"('{user.id}', '{prompt.id}')")
     return(f"Congrats to **{username}** on validating box n°{prompt_spot} {prompt.description} !")
 
   def cancel_prompt(self, username, genrename, prompt_spot):
@@ -358,3 +359,20 @@ class GameHandler:
       books = await Scraper.get_shelves_of_user(pb_id)
       filename = await Scraper.get_pdf_of_books(pb_id, books)
       return filename
+    
+  async def save_user_points(self, username, pb_name=''):
+    user = DH.get_user(username)
+    if user.pb_name == "" and pb_name == "":
+      return
+    else:
+      if pb_name != "":
+        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")   
+      else :
+        pb_name = user.pb_name
+      nb_points = Scraper.get_user_points(pb_name)
+      date = datetime.datetime.now()
+      DH.basic_insert('points', "(user_id, nb, created_at)", f"('{user.id}', '{nb_points}', '{date}')")
+      return
+    
+    
+    
