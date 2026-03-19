@@ -52,4 +52,4 @@ badges = [
 ]
 
 for item in badges:
-  basic_insert("badge", "(name, discord_name, is_active, description)", f"('{item[0]}','{item[1]}',{item[2]},'{item[3]}')")
+  basic_insert("badge", "(name, discord_name, is_active, description)", f"('{item[0]}','{item[1]}','{item[2]}','{item[3]}')")
