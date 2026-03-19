@@ -5,7 +5,6 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("name", "VARCHAR(25)"),
-    ("emoji", "VARCHAR(50)")
   ]
 )
 
@@ -25,7 +24,8 @@ create_table(
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("name", "VARCHAR(50)"),
     ("pb_name", "VARCHAR(50)"),
-    ("pb_id", "VARCHAR(50)")
+    ("pb_id", "VARCHAR(50)"),
+    ("dm_consent", "BOOLEAN")
   ]
 )
 
@@ -47,13 +47,6 @@ create_table(
     ("discord_name", "VARCHAR(50)"),
     ("is_active", "BOOLEAN"),
     ("description", "VARCHAR(250)")
-  ]
-)
-
-create_table(
-  "greenbooks",
-  [
-    ("book_id", "INT")
   ]
 )
 
@@ -80,21 +73,16 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("list_id", "INT NOT NULL"),
-    ("book_id", "INT NOT NULL,"),
-    ("list_uuid", "varchar(100) NOT NULL")
+    ("book_uuid", "INT NOT NULL,"),
   ]
 )
 
-# CREATE TABLE pb_list (
-# 	id INT auto_increment NOT NULL,
-# 	name varchar(250) NOT NULL,
-# 	badge_name varchar(100) NOT NULL,
-# 	CONSTRAINT pb_list_pk PRIMARY KEY (id)
-# )
-
-# CREATE TABLE pb_list_books (
-# 	id INT auto_increment NOT NULL,
-# 	list_id INT NOT NULL,
-# 	book_id INT NOT NULL,
-# 	CONSTRAINT pb_list_books_pk PRIMARY KEY (id)
-# )
+create_table(
+  "points",
+  [
+    ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
+    ("user_id", "INT NOT NULL"),
+    ("nb_point", "INT NOT NULL,"),
+    ("created_at", "VARCHAR(50) NOT NULL")
+  ]
+)
