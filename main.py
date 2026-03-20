@@ -267,7 +267,9 @@ async def zadmin(ctx):
     users = DH.basic_select("*", "user")
     for user in users:
       if user['pb_name'] != "":
-        await Scraper.get_books_of_user_and_save_them(user['pb_name'])
+        books = await Scraper.get_books_of_user_and_save_them(user['pb_name'])
+        for book in books:
+          DH.user_read_book(user['id'], book.id)
       await ctx.send(f"done with {user['pb_name']}")
     await ctx.send("Done")
   except Exception as e:
