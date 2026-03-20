@@ -34,7 +34,7 @@ class GameHandler:
   ## Board action
   def save_bingo(self, username, genrename):
     user = DH.get_user(username)
-    badge = DH.get_badge(genrename + "_bingo")
+    badge = DH.get_badge("bingo_" + genrename)
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     user_badge = DH.where_select("*", "user_badges", where_clause)
     if len(user_badge) == 0:
@@ -51,7 +51,7 @@ class GameHandler:
   def cancel_bingo(self, username, genrename):
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
-    badge = DH.get_badge(genre.name + "_bingo")
+    badge = DH.get_badge("bingo_" + genre.name)
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     DH.basic_delete("user_badges", where_clause)
     if genre == "main":
@@ -184,22 +184,22 @@ class GameHandler:
       return
     user = DH.get_user(username)    
     if nb_read >= 100:
-      badge_type = "ruby"
+      badge_type = "100"
       number_threshold = 100
     else:
       if nb_read >= 50:
-        badge_type = "sapphire"
+        badge_type = "50"
         number_threshold = 50
       else:
         if nb_read >= 25:
-          badge_type = "emerald"
+          badge_type = "25"
           number_threshold = 25
         else:
           if nb_read >= 10:
-            badge_type = "diamond"
+            badge_type = "10"
             number_threshold = 10
           else:
-            badge_type = "gold"
+            badge_type = "5"
             number_threshold = 5
     new_badge = DH.get_badge(badge_type + "_read")
     user_badges = DH.get_user_badges(user)
@@ -218,7 +218,7 @@ class GameHandler:
 
   async def check_every_genre_badge(self, ctx, username):
     user = DH.get_user(username)
-    badge = DH.get_badge("every_genre")
+    badge = DH.get_badge("read_every_genre")
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
     user_badge = DH.where_select("*", "user_badges", where_clause)
     if len(user_badge) != 0:
@@ -245,7 +245,7 @@ class GameHandler:
     is_full = True
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
-    badge = DH.get_badge(genrename + "_fullcard")
+    badge = DH.get_badge("fullcard_" + genrename)
 
     where_clause_genre = f"genre_id = '{genre.id}'"
     prompts_data = DH.where_select("id", "prompt", where_clause_genre)
@@ -261,7 +261,7 @@ class GameHandler:
     user_badge = DH.where_select("*", "user_badges", where_clause_user_badge)
     if is_full:
       if len(user_badge) == 0:
-        bingo_badge = DH.get_badge(genrename + "_bingo")
+        bingo_badge = DH.get_badge("bingo_" + genrename)
         DH.basic_delete("user_badges", f"user_id = {user.id} and badge_id = {bingo_badge.id}")
         DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
         await ctx.send(f"Congrats **{username}** you've won the {badge.discord_name} badge !")
