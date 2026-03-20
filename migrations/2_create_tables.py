@@ -35,7 +35,8 @@ create_table(
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("title", "VARCHAR(250)"),
     ("author", "VARCHAR(50)"),
-    ("published_year", "VARCHAR(10)")
+    ("published_year", "VARCHAR(10)"),
+    ("uuid", "VARCHAR(100)")
   ]
 )
 
@@ -64,7 +65,8 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("name", "VARCHAR(250) NOT NULL"),
-    ("badge_name", "varchar(100) NOT NULL,")
+    ("badge_name", "varchar(100) NOT NULL"),
+    ("uuid", "VARCHAR(250) NOT NULL")
   ]
 )
 
@@ -73,7 +75,7 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("list_id", "INT NOT NULL"),
-    ("book_uuid", "INT NOT NULL,"),
+    ("book_uuid", "VARCHAR(100)"),
   ]
 )
 
@@ -82,7 +84,7 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("user_id", "INT NOT NULL"),
-    ("nb_point", "INT NOT NULL,"),
+    ("nb_point", "INT NOT NULL"),
     ("created_at", "VARCHAR(50) NOT NULL")
   ]
 )
