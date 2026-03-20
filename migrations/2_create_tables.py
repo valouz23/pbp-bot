@@ -35,7 +35,8 @@ create_table(
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("title", "VARCHAR(250)"),
     ("author", "VARCHAR(50)"),
-    ("published_year", "VARCHAR(10)")
+    ("published_year", "VARCHAR(10)"),
+    ("uuid", "VARCHAR(100)")
   ]
 )
 

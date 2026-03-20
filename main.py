@@ -262,11 +262,13 @@ async def zadmin(ctx):
     if ctx.author.name != "valouzpepouze":
       await ctx.send("You're not an admin")
       return
+    await ctx.send('okay hold on')
     await GH.update_pb_lists_content()
     users = DH.basic_select("*", "user")
     for user in users:
       if user['pb_name'] != "":
-        Scraper.get_books_of_user_and_save_them(user['pb_name'])
+        await Scraper.get_books_of_user_and_save_them(user['pb_name'])
+      await ctx.send(f"done with {user['pb_name']}")
     await ctx.send("Done")
   except Exception as e:
     print(e)
