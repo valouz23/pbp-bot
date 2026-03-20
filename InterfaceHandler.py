@@ -95,7 +95,7 @@ class InterfaceHandler:
     while len(list_indexes) != 0:
       i = list_indexes[0];
       if "bingo" in list_items[i].name:
-        type_bingo = list_items[i].name[0:-5]
+        type_bingo = list_items[i].name[5:]
         every_type_item = [x for x in list_items if type_bingo in x.name]
         new_discord_name = ''
         for item in every_type_item:
@@ -125,7 +125,6 @@ class InterfaceHandler:
         grouped_list_items.append(new_badge)
       elif "planktonn_" in list_items[i].name:
         type_badge = list_items[i].name[9:-6]
-        print(type_badge)
         every_type_item = [x for x in list_items if type_badge in x.name]
         new_discord_name = ''
         if "bronze" not in list_items[i].name:
