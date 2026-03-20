@@ -74,7 +74,7 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("list_id", "INT NOT NULL"),
-    ("book_uuid", "INT NOT NULL"),
+    ("book_uuid", "VARCHAR(100)"),
   ]
 )
 

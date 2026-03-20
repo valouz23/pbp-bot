@@ -1,12 +1,11 @@
 import discord
-import asyncio
 import os
 import time
-import math
 from discord.ext import commands
 from GameHandler import GameHandler
 from InterfaceHandler import InterfaceHandler
 from Scraper import Scraper
+from data.DataHandler import DataHandler
 
 exec(open("env.py").read())
 
@@ -16,6 +15,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 GH = GameHandler()
 IH = InterfaceHandler(bot)
+DH = DataHandler()
 Scraper = Scraper()
 
 genre_names = []
@@ -263,6 +263,10 @@ async def zadmin(ctx):
       await ctx.send("You're not an admin")
       return
     await GH.update_pb_lists_content()
+    users = DH.basic_select("*", "user")
+    for user in users:
+      if user['pb_name'] != "":
+        Scraper.get_books_of_user_and_save_them(user['pb_name'])
     await ctx.send("Done")
   except Exception as e:
     print(e)
