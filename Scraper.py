@@ -75,6 +75,7 @@ class Scraper:
             if item not in res:
               res.append(item)
           return res
+    return []
 
   async def get_user_pb_id(self, pb_name):
     res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_name}")
