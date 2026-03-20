@@ -169,7 +169,7 @@ class DataHandler:
     where_clause = f"user_id = {user_id} AND book_id = {book_id}"
     has_read = self.where_select("*", "user_books", where_clause)
     if len(has_read) == 0:
-      self.basic_insert("user_books", "(user_id, book_id, read_date)", f"('{user_id}','{book_id}', '')")
+      self.basic_insert("user_books", "(user_id, book_id)", f"('{user_id}','{book_id}')")
 
 
   def get_badge(self, name):

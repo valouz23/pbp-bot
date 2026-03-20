@@ -276,9 +276,5 @@ async def zadmin(ctx):
     print(e)
     await ctx.send(f"Something went wronf admin")
 
-# @bot.command(help="for testing purposes, don't mind me")
-# async def test(ctx):
-#   await Scraper.add_read_date_and_uuid()
-
 token = os.environ['TOKEN']
 bot.run(token)
