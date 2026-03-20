@@ -187,59 +187,59 @@ class InterfaceHandler:
     if print_type == "book":
       await ctx.send(f"Here is the list of books read by **{username}** so far this year :\n\n")
     if print_type == "badge":
-      grouped_list_items = []
-      list_indexes = list(range(len(list_items)))
-      while len(list_indexes) != 0:
-        i = list_indexes[0];
-        if "bingo" in list_items[i].name:
-          type_bingo = list_items[i].name[0:-5]
-          every_type_item = [x for x in list_items if type_bingo in x.name]
-          new_discord_name = ''
-          for item in every_type_item:
-            new_discord_name += item.discord_name
-            item_index = list_items.index(item)
-            list_indexes.remove(item_index)
-          new_badge = Badge(0, type_bingo, new_discord_name, 1, "bingo/fullcard in " + list_items[i].description)
-          grouped_list_items.append(new_badge)
-        elif "testing" in list_items[i].name:
-          type_bingo = list_items[i].name[0:-5]
-          every_type_item = [x for x in list_items if "testing" in x.name]
-          new_discord_name = ''
-          for item in every_type_item:
-            new_discord_name += item.discord_name
-            item_index = list_items.index(item)
-            list_indexes.remove(item_index)
-          new_badge = Badge(0, "testing", new_discord_name, 1, "Helped test/design the bot");
-          grouped_list_items.append(new_badge)
-        elif "_read" in list_items[i].name:
-          every_type_item = [x for x in list_items if "_read" in x.name]
-          new_discord_name = ''
-          for item in every_type_item:
-            new_discord_name += item.discord_name
-            item_index = list_items.index(item)
-            list_indexes.remove(item_index)
-          new_badge = Badge(0, "number_read", new_discord_name, 1, "Read over 5/10/25/50/100 books");
-          grouped_list_items.append(new_badge)
-        elif "planktonn_" in list_items[i].name:
-          type_badge = list_items[i].name[9:-6]
-          print(type_badge)
-          every_type_item = [x for x in list_items if type_badge in x.name]
-          new_discord_name = ''
-          if "bronze" not in list_items[i].name:
-            bronze = every_type_item[2]
-            gold = every_type_item[0]
-            every_type_item[0] = bronze
-            every_type_item[2] = gold
-          for item in every_type_item:
-            new_discord_name += item.discord_name
-            item_index = list_items.index(item)
-            list_indexes.remove(item_index)
-          new_badge = Badge(0, type_badge, new_discord_name, 1, "Read over 5/10/15 " + list_items[i].description)
-          grouped_list_items.append(new_badge)
-        else:
-          grouped_list_items.append(list_items[i])
-          list_indexes.remove(i)
-      list_items = grouped_list_items
+      # grouped_list_items = []
+      # list_indexes = list(range(len(list_items)))
+      # while len(list_indexes) != 0:
+      #   i = list_indexes[0];
+      #   if "bingo" in list_items[i].name:
+      #     type_bingo = list_items[i].name[0:-5]
+      #     every_type_item = [x for x in list_items if type_bingo in x.name]
+      #     new_discord_name = ''
+      #     for item in every_type_item:
+      #       new_discord_name += item.discord_name
+      #       item_index = list_items.index(item)
+      #       list_indexes.remove(item_index)
+      #     new_badge = Badge(0, type_bingo, new_discord_name, 1, "bingo/fullcard in " + list_items[i].description)
+      #     grouped_list_items.append(new_badge)
+      #   elif "testing" in list_items[i].name:
+      #     type_bingo = list_items[i].name[0:-5]
+      #     every_type_item = [x for x in list_items if "testing" in x.name]
+      #     new_discord_name = ''
+      #     for item in every_type_item:
+      #       new_discord_name += item.discord_name
+      #       item_index = list_items.index(item)
+      #       list_indexes.remove(item_index)
+      #     new_badge = Badge(0, "testing", new_discord_name, 1, "Helped test/design the bot");
+      #     grouped_list_items.append(new_badge)
+      #   elif "_read" in list_items[i].name:
+      #     every_type_item = [x for x in list_items if "_read" in x.name]
+      #     new_discord_name = ''
+      #     for item in every_type_item:
+      #       new_discord_name += item.discord_name
+      #       item_index = list_items.index(item)
+      #       list_indexes.remove(item_index)
+      #     new_badge = Badge(0, "number_read", new_discord_name, 1, "Read over 5/10/25/50/100 books");
+      #     grouped_list_items.append(new_badge)
+      #   elif "planktonn_" in list_items[i].name:
+      #     type_badge = list_items[i].name[9:-6]
+      #     print(type_badge)
+      #     every_type_item = [x for x in list_items if type_badge in x.name]
+      #     new_discord_name = ''
+      #     if "bronze" not in list_items[i].name:
+      #       bronze = every_type_item[2]
+      #       gold = every_type_item[0]
+      #       every_type_item[0] = bronze
+      #       every_type_item[2] = gold
+      #     for item in every_type_item:
+      #       new_discord_name += item.discord_name
+      #       item_index = list_items.index(item)
+      #       list_indexes.remove(item_index)
+      #     new_badge = Badge(0, type_badge, new_discord_name, 1, "Read over 5/10/15 " + list_items[i].description)
+      #     grouped_list_items.append(new_badge)
+      #   else:
+      #     grouped_list_items.append(list_items[i])
+      #     list_indexes.remove(i)
+      # list_items = grouped_list_items
       await ctx.send(f"Here is the badges descriptions :\n\n")
     while time.time() < timeout:
       first_item = nb_item_per_page*(page_nb-1)
