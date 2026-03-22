@@ -304,6 +304,28 @@ class GameHandler:
           new_badges.append(badge)
     return(new_badges)
 
+  async def check_word_list_read(self):
+    badge = DH.get_badge('read_word_list')
+    users = []
+
+    books = DH.basic_select('user_books.user_id as user_id, LOWER(book.title) as title', 'user_books join book on book.id = user_books.book_id')
+    words = DH.basic_select('LOWER(str) as str', "word")
+    n = len(words)
+    for book in books:
+      if book["user_id"] not in users:
+        has_word = False
+        i = 0
+        while not has_word and i<n:
+          if words[i]["str"] in book["title"]:
+            user = DH.get_user_from_id(int(book["user_id"]))
+            print(user)
+            DH.give_badge_to_user(user, badge)
+            has_word = True
+            users.append(book["user_id"])
+          i += 1
+    print(users)
+    return
+
 
   ## Scraper involved    
   async def update_pb_lists_content(self):
@@ -369,9 +391,9 @@ class GameHandler:
         DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")   
       else :
         pb_name = user.pb_name
-      nb_points = Scraper.get_user_points(pb_name)
-      date = datetime.datetime.now()
-      DH.basic_insert('points', "(user_id, nb, created_at)", f"('{user.id}', '{nb_points}', '{date}')")
+      nb_points = await Scraper.get_user_points(pb_name)
+      date = datetime.now()
+      DH.basic_insert('points', "(user_id, nb_point, created_at)", f"('{user.id}', '{nb_points}', '{date}')")
       return
     
     

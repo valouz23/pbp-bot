@@ -1,7 +1,9 @@
 from data.DataHandler import DataHandler
+from Scraper import Scraper
 import json
 
 DH = DataHandler()
+S = Scraper()
 
 def remove_useless_books():
   user_books = DH.basic_select("book_id", 'user_books')
@@ -11,9 +13,6 @@ def remove_useless_books():
     if {"book_id": book_id} not in user_books:
       DH.basic_delete("book", f"id = {book_id}")
       print(book_id)
-
-
-# remove_useless_books()
 
 def save_current_data():
   db = DH.create_connection()
@@ -49,4 +48,5 @@ def save_current_data():
     f.write(json_str)
   print("done")
 
-save_current_data()
+# save_current_data()
+# remove_useless_books()
