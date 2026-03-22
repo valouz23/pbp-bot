@@ -112,7 +112,6 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
       if reaction["valid"]:
         await IH.show_user_board_info(ctx, str(user), reaction['genre'])
 
-
 @bot.command(help="Get books a user has read", aliases=["bo"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want books of. Default is you")):
   if IH.channel_is_not_okay(ctx):
@@ -231,6 +230,7 @@ async def pbimport(ctx, username=commands.parameter(default="", description="If 
       list_res = await GH.check_list_badges(user_name)
       await GH.check_books_read_badge(ctx, user_name, len(import_res[1]))
       GH.give_participation_badge(user_name)
+      await GH.save_user_points(user_name, username)
       await ctx.send(import_res[0])
       if len(list_res) != 0:
         for badge in list_res:
@@ -238,6 +238,7 @@ async def pbimport(ctx, username=commands.parameter(default="", description="If 
       await IH.print_item_list(ctx, import_res[1], "book", user_name)
     else:
       await ctx.send(import_res[0])
+      await GH.save_user_points(user_name, username)
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
@@ -252,6 +253,7 @@ async def library(ctx, username=commands.parameter(default="", description="If y
     else:
       await ctx.send("Here is your pdf with the current state of your pb library !!")
       await ctx.send(file=discord.File(filename))
+      await GH.save_user_points(ctx.author.name, username)
   except Exception as e:
     print(e)
     await ctx.send(f"Sorry **{ctx.author.name}**, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
@@ -263,14 +265,8 @@ async def zadmin(ctx):
       await ctx.send("You're not an admin")
       return
     await ctx.send('okay hold on')
-    await GH.update_pb_lists_content()
-    users = DH.basic_select("*", "user")
-    for user in users:
-      if user['pb_name'] != "":
-        books = await Scraper.get_books_of_user_and_save_them(user['pb_name'])
-        for book in books:
-          DH.user_read_book(user['id'], book.id)
-      await ctx.send(f"done with {user['pb_name']}")
+    # await GH.update_pb_lists_content()
+    await GH.check_word_list_read()
     await ctx.send("Done")
   except Exception as e:
     print(e)

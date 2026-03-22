@@ -96,6 +96,14 @@ class DataHandler:
     user_data = users[0]
     user = User(user_data["id"], user_data["name"], user_data["pb_name"], user_data["pb_id"], user_data["dm_consent"])
     return user
+  
+  def get_user_from_id(self, user_id):
+    users = self.where_select("*", "user", f"id = '{user_id}'")
+    if len(users) == 0:
+      return User(0,",",0,0)
+    user_data = users[0]
+    user = User(user_data["id"], user_data["name"], user_data["pb_name"], user_data["pb_id"], user_data["dm_consent"])
+    return user
 
   def get_user_prompts(self, user):
     where_clause = f"user_id = '{user.id}'"
