@@ -35,17 +35,16 @@ class GameHandler:
   def save_bingo(self, username, genrename):
     user = DH.get_user(username)
     badge = DH.get_badge("bingo_" + genrename)
-    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    other_badge = DH.get_badge("fullcard_" + genrename)
+    where_clause = f"user_id = '{user.id}' AND (badge_id = '{badge.id}' OR badge_id = '{other_badge.id}')"
     user_badge = DH.where_select("*", "user_badges", where_clause)
     if len(user_badge) == 0:
       DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
     match genrename:
       case "main":
-        message = f"Congrats to **{username}** on your {badge.discord_name} bingo"        
-      case "smut":
-        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo... you naughty lil' human <a:spankpeach:1430675333383848107>"
+        message = f"Congrats to **{username}** on your {badge.discord_name} bingo"
       case _:
-        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo"
+        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo 🎉"
     return message
   
   def cancel_bingo(self, username, genrename):
@@ -264,7 +263,32 @@ class GameHandler:
         bingo_badge = DH.get_badge("bingo_" + genrename)
         DH.basic_delete("user_badges", f"user_id = {user.id} and badge_id = {bingo_badge.id}")
         DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
-        await ctx.send(f"Congrats **{username}** you've won the {badge.discord_name} badge !")
+        match genrename:
+          case "main":
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉!... What to do now ?"
+          case "classics":
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! Ah classics... Will I stand the test of time as well as them ? *'Should I ?'*, might be the more relevant question..."
+          case "fantasy":
+            message = f"Congrats **{ctx.author.mention}** 🎉! Is this the real life, is this just your {badge.discord_name} {genrename} board being complete ?"
+          case "horror":
+            message = f"Daaaaamn **{ctx.author.mention}**, you got a strong stomach ! Are you okay ? In any case, congrats on your {badge.discord_name} {genrename} board being complete 🎉!"
+          case "litfic":
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! You're on fire with all this... *lit* fic 🤭"
+          case 'mystery':
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! With all those mad skills, could you help me solve the case of my amnesia ? 🕵🏾"
+          case "non-fic":
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! Are you like... a nerd ?"
+          case "retellings":
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! So... Hope they were at least as good as the originals !"
+          case "romance":
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! Since you seem to know so much about love, could you teach me what that is ?"
+          case "sci-fi":
+            message = f"Omg **{ctx.author.mention}** I loooooove sci-fi ! Have you ever read Isaac Asimov's *I, Robot* ? Cuz that sh*t is fiiiiiire. Anyway congrats on ticking everything on the {badge.discord_name} {genrename} board 🎉! "
+          case "smut":
+            message = f"Oooooh **{ctx.author.mention}**, you're a lil' freak aren't you... Congrats on ticking everything on the {badge.discord_name} {genrename} board... you naughty pretty human <a:spankpeach:1430675333383848107>"
+          case _:
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board !"
+        await ctx.send(message)
     else:
       if len(user_badge) > 0:
         DH.basic_delete("user_badges", where_clause_user_badge)
