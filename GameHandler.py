@@ -227,18 +227,20 @@ class GameHandler:
     for item in prompts:
       if item.genre_id not in genre_ids_from_prompts:
         genre_ids_from_prompts.append(item.genre_id)
-    
-    genres_without_main = self.genres
-    for item in genres_without_main:
-      if item["name"] == "main":
-        genres_without_main.remove(item)
-      if item["name"] == "":
-        genres_without_main.remove(item)
-    for genre in genres_without_main:
-      if genre["id"] not in genre_ids_from_prompts:
-        return
-    DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
-    await ctx.send(f"Congratulations **{username}** ! You've won the {badge.discord_name} badge for checking a box in every genre !")    
+    print('aaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+    print(genre_ids_from_prompts)
+
+    main = [genre['id'] for genre in self.genres if genre['name'] == "main"]
+    print(main)
+    main_id = main[0]
+    if main_id in genre_ids_from_prompts:
+      genre_ids_from_prompts.remove(main_id)
+    print('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
+    print(genre_ids_from_prompts)
+
+    if len(genre_ids_from_prompts) > 9:
+      DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
+      await ctx.send(f"Congratulations **{username}** ! You've won the {badge.discord_name} badge for ticking a box in at least 10 genre board !")    
 
   async def check_card_full(self, ctx, username, genrename):
     is_full = True
