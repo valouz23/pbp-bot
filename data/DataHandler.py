@@ -131,7 +131,7 @@ class DataHandler:
     return books
 
   def get_user_badges(self, user):
-    where_clause = f"user_id = '{user.id}'"
+    where_clause = f"user_id = '{user.id}' order by badge_id"
     user_badges_data = self.where_select("*", "user_badges", where_clause)
     badges = []
     for item in user_badges_data:
