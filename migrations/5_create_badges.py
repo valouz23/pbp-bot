@@ -46,9 +46,10 @@ badges = [
   ("planktonn_kingfisher_gold", "<:kingfisher_gold:1467188255685349590>", 1, "from the Wonderful works of T. Kingfisher pb list"),
   ("planktonn_kingfisher_silver", "<:kingfisher_silver:1467188554609197117>", 1, "from the Wonderful works of T. Kingfisher pb list"),
   ("planktonn_kingfisher_bronze", "<:kingfisher_bronze:1467188938673487994>", 1, "from the Wonderful works of T. Kingfisher pb list"),
-  ("read_every_genre", ":art:", 1, "Read from every mini genre board"),
+  ("read_every_genre", "<:genre_palet:1488298762366619648>", 1, "Read from every mini genre board"),
   ("read_green", "<:green_read:1467182032550367293>", 1, "Read a book with some green on the cover, in january of 2026"),
   ("read_on_26", "<:bot_26:1476712517551132903>", 1, "Updated your bingo progress with the bot on the 26th of february 2026"),
+  ("read_word_list", "<:goosie_crossword:1488298671635169511>", 1, "Read a book with one of the secret words in the title before the end of march 2026"),
 ]
 
 for item in badges:

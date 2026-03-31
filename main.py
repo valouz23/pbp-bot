@@ -95,7 +95,7 @@ async def info(ctx, user: discord.Member=commands.parameter(default=None, descri
     user = ctx.author.name
   await IH.show_user_badges(ctx, str(user))
 
-@bot.command(help="Get bingo card infos of a user", aliases=["ci"])
+@bot.command(help="Get bingo card infos of a user", aliases=["ci", "c", "ca"])
 async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want infos on. Default is you")):
   if IH.channel_is_not_okay(ctx):
     return
@@ -158,7 +158,7 @@ async def cancelbingo(ctx, genre=commands.parameter(default="", description="You
     print(e)
     await ctx.send(f"Sorry {ctx.author.name}, something went wrong with your bingo command, please try again. If the issue persists, contact Valouz.")
 
-@bot.command(help="Tick a bingo box", aliases=["t"])
+@bot.command(help="Tick a bingo box", aliases=["t", "check"])
 async def tick(ctx, genre=commands.parameter(default="", description="You can specify the genre in which you want to tick a box")):
   if IH.channel_is_not_okay(ctx):
     return
@@ -218,7 +218,7 @@ async def untick(ctx, genre=commands.parameter(default="", description="You can 
 
 
 ##Scraping
-@bot.command(help="Import your reading progress from PB.", aliases=["p"])
+@bot.command(help="Import your reading progress from PB.", aliases=["p", "import", "pi", "pb"])
 async def pbimport(ctx, username=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")): 
   try:
     if IH.channel_is_not_okay(ctx):
@@ -265,7 +265,7 @@ async def zadmin(ctx):
       await ctx.send("You're not an admin")
       return
     await ctx.send('okay hold on')
-    # await GH.update_pb_lists_content()
+    await GH.update_pb_lists_content()
     await GH.check_word_list_read()
     await ctx.send("Done")
   except Exception as e:
