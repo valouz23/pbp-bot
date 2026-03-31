@@ -227,16 +227,11 @@ class GameHandler:
     for item in prompts:
       if item.genre_id not in genre_ids_from_prompts:
         genre_ids_from_prompts.append(item.genre_id)
-    print('aaaaaaaaaaaaaaaaaaaaaaaaaaaa')
-    print(genre_ids_from_prompts)
 
     main = [genre['id'] for genre in self.genres if genre['name'] == "main"]
-    print(main)
     main_id = main[0]
     if main_id in genre_ids_from_prompts:
       genre_ids_from_prompts.remove(main_id)
-    print('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
-    print(genre_ids_from_prompts)
 
     if len(genre_ids_from_prompts) > 9:
       DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
@@ -332,7 +327,9 @@ class GameHandler:
 
   async def check_word_list_read(self):
     badge = DH.get_badge('read_word_list')
-    users = []
+    users_data = DH.where_select('user_id', "user_badges", f"badge_id = {badge.id}")
+    users = [genre['user_id'] for genre in users_data]
+    print(users)
 
     books = DH.basic_select('user_books.user_id as user_id, LOWER(book.title) as title', 'user_books join book on book.id = user_books.book_id')
     words = DH.basic_select('LOWER(str) as str', "word")
