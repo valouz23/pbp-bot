@@ -263,12 +263,18 @@ class InterfaceHandler:
   async def show_user_badges(self, ctx, user_name):
     (bingo_badges, special_badges, planktonn_badges) = GH.get_user_badges(user_name)
     message_content = f"Here are the bingo badges won by **{user_name}** :\n"
+    if len(bingo_badges) != 0 :
+      message_content += "#"
     for badge in bingo_badges:
       message_content += f" {badge.discord_name} "
     message_content += f"\n\nHere are their super special squirrel badges :\n"
+    if len(special_badges) != 0 :
+      message_content += "#"
     for badge in special_badges:
       message_content += f" {badge.discord_name} "
     message_content += f"\n\nHere are their Planktonn designed badges :\n"
+    if len(planktonn_badges) != 0 :
+      message_content += "#"
     for badge in planktonn_badges:
       message_content += f" {badge.discord_name} "
     message_content += f"\n\nIf you want more infos specific to bingo cards, use **!cardinfo**.\nIf you want infos on books read, use **!books**.\nIf you want explanations on the badges' significance, use **!badges**"
