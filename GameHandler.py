@@ -329,7 +329,6 @@ class GameHandler:
     badge = DH.get_badge('read_word_list')
     users_data = DH.where_select('user_id', "user_badges", f"badge_id = {badge.id}")
     users = [genre['user_id'] for genre in users_data]
-    print(users)
 
     books = DH.basic_select('user_books.user_id as user_id, LOWER(book.title) as title', 'user_books join book on book.id = user_books.book_id')
     words = DH.basic_select('LOWER(str) as str', "word")
@@ -341,12 +340,10 @@ class GameHandler:
         while not has_word and i<n:
           if words[i]["str"] in book["title"]:
             user = DH.get_user_from_id(int(book["user_id"]))
-            print(user)
             DH.give_badge_to_user(user, badge)
             has_word = True
             users.append(book["user_id"])
           i += 1
-    print(users)
     return
 
 
