@@ -155,7 +155,7 @@ class InterfaceHandler:
   async def getErrorMessage(self, ctx):
     member = ctx.author
     member_name = await getDisplayName(ctx, member)
-    return f"Sorry {member_name}, something went wrong with your bingo command, please try again. If the issue persists, contact <@667758079403753505>."
+    return f"Sorry **{member_name}**, something went wrong with your command, please try again. If the issue persists, contact <@667758079403753505>."
 
   async def validateGoosie(self, ctx, member):
     if ctx.author.name != "seriousgoosie":
@@ -294,12 +294,12 @@ class InterfaceHandler:
             if cancel:
               prompt_description = GH.cancelPrompt(member.name, genrename, prompt_nb)
               if prompt_description != "":
-                await ctx.send(f"Okay **{member_name}**, I have successfully cancelled box n°{prompt_nb} {prompt_description}")
+                await ctx.send(f"Okay **{member_name}**, I have successfully cancelled box n°{prompt_nb} *__{prompt_description}__*")
                 await GH.checkEveryGenreBadge(ctx, member.name)
             else:
               prompt_description = GH.validatePrompt(member.name, genrename, prompt_nb)
               if prompt_description != "":
-                await ctx.send(f"Congrats to **{member_name}** on validating box n°{prompt_nb} {prompt_description} !")
+                await ctx.send(f"Congrats to **{member_name}** on validating box n°{prompt_nb} *__{prompt_description}__* !")
                 await GH.checkEveryGenreBadge(ctx, member.name)
           await GH.checkCardFull(ctx, member.name, genrename)
           await self.checkParticipation(ctx)
@@ -308,24 +308,22 @@ class InterfaceHandler:
             return
 
   async def handleImportingBookData(self, ctx, pb_name=""):
-    try:
-      member = ctx.author
-      member_name = await getDisplayName(ctx, member)
-      await ctx.send(f"No problem **{member_name}** ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
-      import_res = await GH.importBooks(member.name, pb_name)
-      if import_res == "invalid":
-        await ctx.send(f"Sorry **{member_name}**, I need a valid pb username. You need to specify it after the command like\n**!pbimport my_pb_username**\n Make sure you take cap letters into account. Once you've done it, you don't have to say it again and can use the command alone :)")
-      elif import_res == "":
-        await ctx.send(f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact <@667758079403753505> for help.")
-      else:
-        list_res = await GH.checkListBadges(member.name)
-        await GH.checkBooksReadBadge(ctx, member.name, import_res)
-        GH.giveParticipationBadge(member.name)
-        await GH.saveUserPoints(member.name, pb_name)
-        if len(list_res) != 0:
-          for badge in list_res:
-            await ctx.send(f"Congrats {member_name} ! You've won the {badge.discord_name} badge !")
-        await self.printItemList(ctx, "book", member)
-    except Exception as e:
-      print(e)
-      await ctx.send(f"Sorry {member_name}, something went wrong with your pbimport command, please try again. If the issue persists, contact Valouz.")
+    member = ctx.author
+    member_name = await getDisplayName(ctx, member)
+    await ctx.send(f"No problem **{member_name}** ! Don't fret, but this might take a few minutes. Especially if you've read a lot this year :smirk: ")
+    import_res = await GH.importBooks(member.name, pb_name)
+    if import_res == "invalid":
+      await ctx.send(f"Sorry **{member_name}**, I need a valid pb username. You need to specify it after the command like\n**!pbimport my_pb_username**\n Make sure you take cap letters into account. Once you've done it, you don't have to say it again and can use the command alone :)")
+    elif import_res == "":
+      await ctx.send(f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact <@667758079403753505> for help.")
+    else:
+      list_res = await GH.checkListBadges(member.name)
+      print(import_res)
+      await GH.checkBooksReadBadge(ctx, member.name, len(import_res))
+      GH.giveParticipationBadge(member.name)
+      await GH.saveUserPoints(member.name, pb_name)
+      if len(list_res) != 0:
+        for badge in list_res:
+          await ctx.send(f"Congrats {member_name} ! You've won the {badge.discord_name} badge !")
+      await self.printItemList(ctx, "book", member)
+

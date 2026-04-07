@@ -98,7 +98,7 @@ def channelIsNotOkay(ctx):
   
 
 @bot.event
-async def onReady():
+async def on_ready():
   print("Bot is online")
 
 @bot.command(help="Only for goosie ;)")
@@ -223,7 +223,12 @@ async def untick(ctx, genre_str=commands.parameter(default="", description="You 
 async def pbimport(ctx, pbname=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")): 
   if channelIsNotOkay(ctx):
     return
-  await IH.handleImportingBookData(ctx, pbname)
+  try:
+    await IH.handleImportingBookData(ctx, pbname)
+  except Exception as e:
+    print(e)
+    message = await IH.getErrorMessage(ctx)
+    await ctx.send(message)
 
 @bot.command(help="Get a pdf with my pb library", aliases=["l"])
 async def library(ctx, pb_name=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")):
