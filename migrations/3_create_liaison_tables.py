@@ -6,7 +6,8 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("user_id", "INT"),
-    ("prompt_id", "INT")
+    ("prompt_id", "INT"),
+    ("created_at", "VARCHAR(50) NOT NULL")
   ]
 )
 
@@ -15,7 +16,8 @@ create_table(
   [
     ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
     ("user_id", "INT"),
-    ("badge_id", "INT")
+    ("badge_id", "INT"),
+    ("created_at", "VARCHAR(50) NOT NULL")
   ]
 )
 
