@@ -32,32 +32,28 @@ class GameHandler:
     }
 
   ## Board action
-  def save_bingo(self, username, genrename):
-    user = DH.get_user(username)
+  def save_bingo(self, member, genrename):
+    user = DH.get_user(member.name)
     badge = DH.get_badge("bingo_" + genrename)
     other_badge = DH.get_badge("fullcard_" + genrename)
     where_clause = f"user_id = '{user.id}' AND (badge_id = '{badge.id}' OR badge_id = '{other_badge.id}')"
     user_badge = DH.where_select("*", "user_badges", where_clause)
     if len(user_badge) == 0:
       DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
-    match genrename:
-      case "main":
-        message = f"Congrats to **{username}** on your {badge.discord_name} bingo"
-      case _:
-        message = f"Congrats to **{username}** on your {badge.discord_name} {genrename} bingo 🎉"
-    return message
-  
-  def cancel_bingo(self, username, genrename):
-    user = DH.get_user(username)
-    genre = DH.get_genre(genrename)
-    badge = DH.get_badge("bingo_" + genre.name)
-    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
-    DH.basic_delete("user_badges", where_clause)
-    if genre == "main":
-      message = f"Okay **{username}**, your {badge.discord_name} bingo has been cancelled :)"
+      return badge
     else:
-      message = f"Okay **{username}**, your {badge.discord_name} {genre.name} bingo has been cancelled :)"
-    return message
+      return ""
+  
+  def cancel_bingo(self, member, genrename):
+    user = DH.get_user(member.name)
+    badge = DH.get_badge("bingo_" + genrename)
+    where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
+    user_badge = DH.where_select("*", "user_badges", where_clause)
+    if len(user_badge) > 0:
+      DH.basic_delete("user_badges", where_clause)
+      return badge
+    else:
+      return ""
 
   def has_prompt(self, user, prompt):
     user_prompts = DH.where_select("*", "user_prompts", f"user_id = '{user.id}' AND prompt_id = '{prompt.id}'")
@@ -70,15 +66,19 @@ class GameHandler:
     prompts = DH.where_select("*", "user_prompts", f"user_id = {user.id} and prompt_id = {prompt.id}")
     if len(prompts) == 0:
       DH.basic_insert("user_prompts", "(user_id, prompt_id)", f"('{user.id}', '{prompt.id}')")
-    return(f"Congrats to **{username}** on validating box n°{prompt_spot} {prompt.description} !")
+      return prompt.description
+    return ""
 
   def cancel_prompt(self, username, genrename, prompt_spot):
     user = DH.get_user(username)
     genre = DH.get_genre(genrename)
     prompt = DH.get_prompt(genre, prompt_spot)
     where_clause = f"user_id = '{user.id}' AND prompt_id = '{prompt.id}'"
-    DH.basic_delete("user_prompts", where_clause)
-    return(f"Okay **{username}**, I have successfully cancelled box n°{prompt_spot} {prompt.description}")
+    prompts = DH.where_select("*", "user_prompts", where_clause)
+    if len(prompts) > 0:
+      DH.basic_delete("user_prompts", where_clause)
+      return prompt.description
+    return ""
 
 
   ## Infos
@@ -117,8 +117,8 @@ class GameHandler:
             active_special_badges.append(badge)
     return (active_bingo_badges, active_special_badges, active_planktonn_badges)
 
-  def get_user_books(self, username):
-    user = DH.get_user(username)
+  def get_user_books(self, discord_user):
+    user = DH.get_user(discord_user.name)
     books = DH.get_user_books(user)
     return books
 
@@ -154,7 +154,11 @@ class GameHandler:
         badge = DH.get_badge("second_quarter_participation")
       else:
         badge = DH.get_badge("third_quarter_participation")
-    return DH.give_badge_to_user(user, badge)
+    success = DH.give_badge_to_user(user, badge)
+    if success:
+      return badge
+    else:
+      return ""
 
   def bought_goosie_coffee(self, username):
     user = DH.get_user(username)
@@ -362,8 +366,7 @@ class GameHandler:
   async def import_books(self, username, pb_name=''):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":
-      message = f"Sorry **{username}**, I need a valid pb username. You need to specify it after the command like '!pbimport my_pb_username'. Make sure you take cap letters into account. Once you've done it, you don't have to say it again and can use the command alone :)"
-      books = []
+      return "invalid"
     else:
       if pb_name != "":
         books = await Scraper.get_books_of_user_and_save_them(pb_name)
@@ -372,8 +375,7 @@ class GameHandler:
         pb_name = user.pb_name
         books = await Scraper.get_books_of_user_and_save_them(pb_name)
       if books == []:
-        message = f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact Valouz for help."
-        return(message, 0)
+        return ""
       already_stored_data = DH.get_user_books(user)
       for book in already_stored_data:
         if book not in books:
@@ -382,8 +384,7 @@ class GameHandler:
       for book in books:
         if book not in already_stored_data:
           DH.user_read_book(user.id, book.id)
-      message = f"Yay I got all the info for **{username}** !"
-    return(message, books)
+    return(books)
 
   async def get_library(self, username, pb_name=''):
     user = DH.get_user(username)

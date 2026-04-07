@@ -1,4 +1,5 @@
 import requests
+import re
 from reportlab.lib.pagesizes import A4
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
 from reportlab.lib import colors
@@ -11,20 +12,21 @@ import aiohttp
 DH = DataHandler()
 
 def split_review(text, max_chars=1000):
-    words = text.split()
-    chunks = []
-    current = []
+  text = re.sub(r'<br\s*>', '<br/>', text)
+  words = text.split()
+  chunks = []
+  current = []
 
-    for word in words:
-        current.append(word)
-        if len(" ".join(current)) >= max_chars:
-            chunks.append(" ".join(current))
-            current = []
+  for word in words:
+      current.append(word)
+      if len(" ".join(current)) >= max_chars:
+          chunks.append(" ".join(current))
+          current = []
 
-    if current:
-        chunks.append(" ".join(current))
+  if current:
+      chunks.append(" ".join(current))
 
-    return chunks
+  return chunks
 
 async def get_book_info(book_uuid):
   # print(f"getting book {book_uuid}")
