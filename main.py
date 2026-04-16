@@ -24,18 +24,8 @@ for item in GH.genres:
 
 approved_channel_names = [
   "Main PB Board",
-  "Romance Genre Bingo Board",
-  "Mystery Genre Bingo Board",
-  "Litfic Genre Bingo Board",
-  "Retellings Genre Bingo Board",
-  "Classics Genre Bingo Board",
-  "Non-Fic Genre Bingo Board",
-  "Sci-Fi Genre Bingo Board",
-  "Horror Genre Bingo Board",
-  "Fantasy Genre Bingo Board",
-  "Smut Genre Bingo Board",
+  "Genre Bingo Board",
   "Bot Conversing",
-  "bingo-chat",
   "Main",
   "Classics",
   "Romance",
@@ -47,55 +37,36 @@ approved_channel_names = [
   "Horror",
   "Fantasy",
   "Smut",
+  "bot-chat"
 ]
 
 
 def validateGenre(genre_str):
   genre_str = genre_str.lower()
+  if genre_str == "":
+    return ""
   if genre_str == "sci-fi" or genre_str == "scifi" or genre_str == "sciencefiction":
     return "sci-fi"
   if genre_str == "lit-fic" or genre_str == "litfic" or genre_str == "literaryfiction":
     return "litfic"
   if genre_str == "non-fic" or genre_str == "nonfic" or genre_str == "nonfiction":
     return "non-fic"
-  if genre_str == "":
-    return ""
   for item in genre_names:
-    if genre_str in item:
+    if (genre_str in item) or (item in genre_str):
       return item
   return ""
 
 def getGenreFromChannel(ctx):
-  channel_name = str(ctx.channel)
-  match channel_name:
-    case "Main PB Board":
-      return "main"
-    case "Classics Genre Bingo Board":
-      return "classics"
-    case "Fantasy Genre Bingo Board":
-      return "fantasy"
-    case "Horror Genre Bingo Board":
-      return "horror"
-    case "Litfic Genre Bingo Board":
-      return "litfic"
-    case "Mystery Genre Bingo Board":
-      return "mystery"
-    case "Non-Fic Genre Bingo Board":
-      return "non-fic"
-    case "Retellings Genre Bingo Board":
-      return "retellings"
-    case "Romance Genre Bingo Board":
-      return "romance"
-    case "Sci-Fi Genre Bingo Board":
-      return "sci-fi"
-    case "Smut Genre Bingo Board":
-      return "smut"
-    case _:
-      return ""
+  channel_name = str(ctx.channel).lower()
+  genre = validateGenre(channel_name)
+  return genre
 
 def channelIsNotOkay(ctx):
-  return(str(ctx.channel) not in approved_channel_names)
-  
+  channel_name = str(ctx.channel)
+  for item in approved_channel_names:
+    if channel_name in item:
+      return False
+  return(True)
 
 @bot.event
 async def on_ready():
