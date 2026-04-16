@@ -108,13 +108,13 @@ async def goosie(ctx, user: discord.Member=None):
   await IH.validateGoosie(ctx, user)
 
 ## infos
-@bot.command(help="Get explanation on what badge is what", aliases=["ba"])
+@bot.command(help="Get explanation on what badge is what", aliases=["ba", "badge"])
 async def badges(ctx):
   if channelIsNotOkay(ctx):
     return
   await IH.printItemList(ctx, "badge")
 
-@bot.command(help="Get bingo infos on a user", aliases=["i"])
+@bot.command(help="Get bingo infos on a user", aliases=["i", "infos"])
 async def info(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want infos on. Default is you")):
   if channelIsNotOkay(ctx):
     return
@@ -122,8 +122,8 @@ async def info(ctx, user: discord.Member=commands.parameter(default=None, descri
     user = ctx.author
   await IH.showUserBadges(ctx, user)
 
-@bot.command(help="Get bingo card infos of a user", aliases=["ci", "ca"])
-async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want infos on. Default is you")):
+@bot.command(help="Get bingo board info of a user", aliases=["bi", "cardinfo", "ci", "board", "boards"])
+async def boardinfo(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want infos on. Default is you")):
   if channelIsNotOkay(ctx):
     return
   if user == None:
@@ -134,7 +134,7 @@ async def cardinfo(ctx, user: discord.Member=commands.parameter(default=None, de
   else:
     await IH.determineGenre(ctx, "show_board", user)
 
-@bot.command(help="Get books a user has read", aliases=["bo"])
+@bot.command(help="Get books a user has read", aliases=["bo", "book"])
 async def books(ctx, user: discord.Member=commands.parameter(default=None, description="You can tag the user you want books of. Default is you")):
   if channelIsNotOkay(ctx):
     return
@@ -153,7 +153,7 @@ async def bingo(ctx, genre_str=commands.parameter(default="", description="You c
     if genre == "" and genre_str != "":
       genre = validateGenre(genre_str)
     if genre == "":
-      genre = await IH.determineGenre(ctx)
+      genre = await IH.determineGenre(ctx, delete_message=False)
     if genre != "":
       badge = GH.saveBingo(ctx.author, genre)
       if badge != "":
@@ -164,7 +164,7 @@ async def bingo(ctx, genre_str=commands.parameter(default="", description="You c
     message = await IH.getErrorMessage(ctx)
     await ctx.send(message)
 
-@bot.command(help="Cancel the bingo you've declared", aliases=["cb"])
+@bot.command(help="Cancel the bingo you've declared", aliases=["cb", "ca"])
 async def cancelbingo(ctx, genre_str=commands.parameter(default="", description="You can specify the genre in which you want to cancel bingo")):
   if channelIsNotOkay(ctx):
     return
@@ -173,7 +173,7 @@ async def cancelbingo(ctx, genre_str=commands.parameter(default="", description=
     if genre == "" and genre_str != "":
       genre = validateGenre(genre_str)
     if genre == "":
-      genre = await IH.determineGenre(ctx)
+      genre = await IH.determineGenre(ctx, delete_message=False)
     if genre != "":
       badge = GH.cancelBingo(ctx.author, genre)
       if badge != "":
@@ -183,7 +183,7 @@ async def cancelbingo(ctx, genre_str=commands.parameter(default="", description=
     message = await IH.getErrorMessage(ctx)
     await ctx.send(message)
 
-@bot.command(help="Tick a bingo box", aliases=["t", "check"])
+@bot.command(help="Tick bingo boxes", aliases=["t"])
 async def tick(ctx, genre_str=commands.parameter(default="", description="You can specify the genre in which you want to tick a box")):
   if channelIsNotOkay(ctx):
     return
@@ -192,7 +192,7 @@ async def tick(ctx, genre_str=commands.parameter(default="", description="You ca
     if genre == "" and genre_str != "":
       genre = validateGenre(genre_str)
     if genre == "":
-      genre = await IH.determineGenre(ctx)
+      genre = await IH.determineGenre(ctx, delete_message=True)
     if genre != "":
       await IH.checkPromptAnswer(ctx, genre, False)
   except Exception as e:
@@ -200,7 +200,7 @@ async def tick(ctx, genre_str=commands.parameter(default="", description="You ca
     message = await IH.getErrorMessage(ctx)
     await ctx.send(message)
 
-@bot.command(help="Untick bingo box", aliases=["u"])
+@bot.command(help="Untick bingo boxes", aliases=["u"])
 async def untick(ctx, genre_str=commands.parameter(default="", description="You can specify the genre in which you want to untick a box")):
   if channelIsNotOkay(ctx):
     return
@@ -209,7 +209,7 @@ async def untick(ctx, genre_str=commands.parameter(default="", description="You 
     if genre == "" and genre_str != "":
       genre = validateGenre(genre_str)
     if genre == "":
-      genre = await IH.determineGenre(ctx)
+      genre = await IH.determineGenre(ctx, delete_message=True)
     if genre != "":
       await IH.checkPromptAnswer(ctx, genre, True)
   except Exception as e:

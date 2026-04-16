@@ -2,13 +2,6 @@ from datetime import datetime
 from data.DataHandler import DataHandler
 from Scraper import Scraper
 
-thumbs_up_emoji = "👍"
-thumbs_down_emoji = "👎"
-next_emoji = "▶️"
-prev_emoji = "◀️"
-check_emoji = "✅"
-x_emoji = "❌"
-o_emoji = "⭕"
 
 DH = DataHandler()
 Scraper = Scraper()
@@ -23,19 +16,6 @@ class GameHandler:
   def __init__(self):
     genres_data = DH.basic_select("*", "genre")
     self.genres = genres_data
-    self.genre_react_emojis = {
-      "main": "\N{Trophy}",
-      "classics": "\N{Classical Building}",
-      "fantasy": "\N{Crystal Ball}",
-      "horror": "\N{Ghost}",
-      "litfic": "\N{Fire}",
-      "mystery": "\N{Bust in Silhouette}",
-      "non-fic": "\N{Rocket}",
-      "retellings": "\N{Fairy}",
-      "romance": "\N{Anatomical Heart}",
-      "sci-fi": "\N{Alien Monster}",
-      "smut": "\N{Peach}"
-    }
 
   ## Board action
   def saveBingo(self, member, genrename):

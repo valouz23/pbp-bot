@@ -1,7 +1,7 @@
 from data_tools import get_genre
 from data_tools import basic_insert
 
-list_card_prompts = {
+list_board_prompts = {
   "main": [
     "Rate a book 5 stars",
     "From J&Ls favourites shelves",
@@ -141,9 +141,9 @@ list_card_prompts = {
   ]
 }
 
-for key in list_card_prompts.keys():
+for key in list_board_prompts.keys():
   genre_id = get_genre(key)
   i=1
-  for desc in list_card_prompts[key]:
+  for desc in list_board_prompts[key]:
     basic_insert("prompt", "(description, spot, genre_id)", f"(\"{desc}\", \"{i}\", {genre_id})")
     i+=1

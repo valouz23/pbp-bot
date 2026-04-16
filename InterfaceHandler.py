@@ -11,10 +11,26 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 next_emoji = "▶️"
 prev_emoji = "◀️"
+thumbs_up_emoji = "👍"
+thumbs_down_emoji = "👎"
 action_timeout = 60*2
 reaction_timeout = 60*1
 
 GH = GameHandler()
+
+genre_react_emojis = {
+  "main": "\N{Trophy}",
+  "classics": "\N{Classical Building}",
+  "fantasy": "\N{Crystal Ball}",
+  "horror": "\N{Ghost}",
+  "litfic": "\N{Fire}",
+  "mystery": "\N{Bust in Silhouette}",
+  "non-fic": "\N{Rocket}",
+  "retellings": "\N{Fairy}",
+  "romance": "\N{Anatomical Heart}",
+  "sci-fi": "\N{Alien Monster}",
+  "smut": "\N{Peach}"
+}
 
 def remakeBadgeList(list_items):
   grouped_list_items = []
@@ -29,7 +45,7 @@ def remakeBadgeList(list_items):
         new_discord_name += item.discord_name
         item_index = list_items.index(item)
         list_indexes.remove(item_index)
-      new_badge = Badge(0, type_bingo, new_discord_name, 1, "bingo/fullcard in " + list_items[i].description)
+      new_badge = Badge(0, type_bingo, new_discord_name, 1, "bingo/fullboard in " + list_items[i].description)
       grouped_list_items.append(new_badge)
     elif "testing" in list_items[i].name:
       type_bingo = list_items[i].name[0:-5]
@@ -100,11 +116,11 @@ async def askGenre(ctx):
   member = ctx.author
   member_name = await getDisplayName(ctx, member)
   message_content = f"Okay **{member_name}** sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
-  for key in GH.genre_react_emojis:
-    message_content += GH.genre_react_emojis[key] + " : " + key + "\n"
+  for key in genre_react_emojis:
+    message_content += genre_react_emojis[key] + " : " + key + "\n"
   pick_genre_message = await ctx.send(message_content)
-  for key in GH.genre_react_emojis:
-    await pick_genre_message.add_reaction(GH.genre_react_emojis[key])
+  for key in genre_react_emojis:
+    await pick_genre_message.add_reaction(genre_react_emojis[key])
   return pick_genre_message
 
 async def askWhichPrompt(ctx, genrename):
@@ -121,7 +137,6 @@ async def askWhichPrompt(ctx, genrename):
     filename = f"./images/boards/stamped/{genrename}/{i+1}/{genrename}_{i+1}_{lines[i]}.png"
     await ctx.send(file=discord.File(filename))
   return nb_total_prompts
-
 
 class InterfaceHandler:
   def __init__(self, bot):
@@ -146,8 +161,8 @@ class InterfaceHandler:
     timeout = time.time() + reaction_timeout
     while time.time() < timeout:
       genre_emoji = await self.waitForReaction(ctx, message_id)
-      for key in GH.genre_react_emojis:
-        if GH.genre_react_emojis[key] == str(genre_emoji):
+      for key in genre_react_emojis:
+        if genre_react_emojis[key] == str(genre_emoji):
           return {"valid": True, "genre": key}
     return {"valid": False}
 
@@ -227,18 +242,18 @@ class InterfaceHandler:
       message_content += "#"
     for badge in planktonn_badges:
       message_content += f" {badge.discord_name} "
-    message_content += f"\n\nFor info specific to bingo cards, use\n   **!cardinfo @username**.\nFor info on books read, use\n   **!books @username**.\nFor explanations on what each badge represents, use\n   **!badges**"
+    message_content += f"\n\nFor info specific to bingo boards, use\n   **!boardinfo @username**.\nFor info on books read, use\n   **!books @username**.\nFor explanations on what each badge represents, use\n   **!badges**"
     await ctx.send(message_content)
 
   async def showUserBoardInfo(self, ctx, member, genrename):
     member_name = await getDisplayName(ctx, member)
-    await ctx.send(f"Here is the card info for **{member_name}** for the {genrename} board :\n")
+    await ctx.send(f"Here is the **{genrename}** board info for **{member_name}** :\n")
     lines = GH.getCardInfo(member.name, genrename)
     for i in range(len(lines)):
       filename = f"./images/boards/stamped/{genrename}/{i+1}/{genrename}_{i+1}_{lines[i]}.png"
       await ctx.send(file=discord.File(filename))
 
-  async def determineGenre(self, ctx, action="", member=None):
+  async def determineGenre(self, ctx, action="", member=None, delete_message=False):
     if action == "show_board":
       timeout = time.time() + action_timeout
     else:
@@ -251,6 +266,8 @@ class InterfaceHandler:
         if action == "show_board":
           await self.showUserBoardInfo(ctx, member, genre)
         else:
+          if delete_message:
+            await message.delete()
           return genre
 
   async def bingoMessage(self, ctx, badge, cancel=False):
