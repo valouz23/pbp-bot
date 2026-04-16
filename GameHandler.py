@@ -1,6 +1,7 @@
 from datetime import datetime
 from data.DataHandler import DataHandler
 from Scraper import Scraper
+import random
 
 
 DH = DataHandler()
@@ -16,6 +17,23 @@ class GameHandler:
   def __init__(self):
     genres_data = DH.basic_select("*", "genre")
     self.genres = genres_data
+    self.genre_react_emojis = {}
+    for genre in genres_data:
+      self.genre_react_emojis[genre["name"]] = genre["emoji"]
+
+  ## Funsies
+  def getRandomHelloGif(self):
+    gifs = DH.basic_select("*", "hello_gif")
+    return random.choice(gifs)
+
+  def addHello(self, member):
+    DH.basic_update("user", f"nb_hellos = nb_hellos + 1", f"name = '{member.name}'")
+    return
+  
+  def addThanks(self, member):
+    DH.basic_update("user", f"nb_thanks = nb_thanks + 1", f"name = '{member.name}'")
+    return
+    
 
   ## Board action
   def saveBingo(self, member, genrename):

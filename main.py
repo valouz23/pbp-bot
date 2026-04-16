@@ -40,7 +40,6 @@ approved_channel_names = [
   "bot-chat"
 ]
 
-
 def validateGenre(genre_str):
   genre_str = genre_str.lower()
   if genre_str == "":
@@ -71,6 +70,16 @@ def channelIsNotOkay(ctx):
 @bot.event
 async def on_ready():
   print("Bot is online")
+
+@bot.event
+async def on_message(message):
+  mes = message.content.lower()
+  if (('thank' in mes) or ('thx' in mes)) and 'bot' in mes:
+    await IH.respondToThankYou(message.channel, message.author)
+  if ('hello' in mes) or ('hi' in mes) or ('hey' in mes):
+    gif = GH.getRandomHelloGif()
+    GH.addHello(message.author)
+    await message.channel.send(gif['url'])
 
 @bot.command(help="Only for goosie ;)")
 async def goosie(ctx, user: discord.Member=None):

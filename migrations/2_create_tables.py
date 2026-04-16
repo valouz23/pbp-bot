@@ -88,3 +88,12 @@ create_table(
     ("created_at", "VARCHAR(50) NOT NULL")
   ]
 )
+
+create_table(
+  "hello_gif",
+  [
+    ("id", "INT PRIMARY KEY NOT NULL AUTO_INCREMENT"),
+    ("url", "VARCHAR(500) NOT NULL")
+    ("name", "VARCHAR(100)")
+  ]
+)

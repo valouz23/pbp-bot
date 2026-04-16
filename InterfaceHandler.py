@@ -18,20 +18,6 @@ reaction_timeout = 60*1
 
 GH = GameHandler()
 
-genre_react_emojis = {
-  "main": "\N{Trophy}",
-  "classics": "\N{Classical Building}",
-  "fantasy": "\N{Crystal Ball}",
-  "horror": "\N{Ghost}",
-  "litfic": "\N{Fire}",
-  "mystery": "\N{Bust in Silhouette}",
-  "non-fic": "\N{Rocket}",
-  "retellings": "\N{Fairy}",
-  "romance": "\N{Anatomical Heart}",
-  "sci-fi": "\N{Alien Monster}",
-  "smut": "\N{Peach}"
-}
-
 def remakeBadgeList(list_items):
   grouped_list_items = []
   list_indexes = list(range(len(list_items)))
@@ -116,11 +102,11 @@ async def askGenre(ctx):
   member = ctx.author
   member_name = await getDisplayName(ctx, member)
   message_content = f"Okay **{member_name}** sooooo... What type are we talking about ? React with the corresponding emoji please :\n"
-  for key in genre_react_emojis:
-    message_content += genre_react_emojis[key] + " : " + key + "\n"
+  for key in GH.genre_react_emojis:
+    message_content += GH.genre_react_emojis[key] + " : " + key + "\n"
   pick_genre_message = await ctx.send(message_content)
-  for key in genre_react_emojis:
-    await pick_genre_message.add_reaction(genre_react_emojis[key])
+  for key in GH.genre_react_emojis:
+    await pick_genre_message.add_reaction(GH.genre_react_emojis[key])
   return pick_genre_message
 
 async def askWhichPrompt(ctx, genrename):
@@ -161,8 +147,8 @@ class InterfaceHandler:
     timeout = time.time() + reaction_timeout
     while time.time() < timeout:
       genre_emoji = await self.waitForReaction(ctx, message_id)
-      for key in genre_react_emojis:
-        if genre_react_emojis[key] == str(genre_emoji):
+      for key in GH.genre_react_emojis:
+        if GH.genre_react_emojis[key] == str(genre_emoji):
           return {"valid": True, "genre": key}
     return {"valid": False}
 
@@ -344,3 +330,7 @@ class InterfaceHandler:
           await ctx.send(f"Congrats {member_name} ! You've won the {badge.discord_name} badge !")
       await self.printItemList(ctx, "book", member)
 
+  async def respondToThankYou(self, channel, member):
+    GH.addThanks(member)
+    member_name = await getDisplayName(channel, member)
+    await channel.send(f"You're welcome **{member_name}** !")
