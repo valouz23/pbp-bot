@@ -72,7 +72,7 @@ async def on_ready():
 
 @bot.event
 async def on_message(message):
-  if "bot-chat" in str(message.channel):
+  if "bot-chat" in str(message.channel) or "Bot Conversing" in str(message.channel):
     mes = message.content.lower()
     if (('thank' in mes) or ('thx' in mes)) and 'bot' in mes:
       await IH.respondToThankYou(message.channel, message.author)
