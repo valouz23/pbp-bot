@@ -1,14 +1,8 @@
 from datetime import datetime
 from data.DataHandler import DataHandler
 from Scraper import Scraper
+import random
 
-thumbs_up_emoji = "👍"
-thumbs_down_emoji = "👎"
-next_emoji = "▶️"
-prev_emoji = "◀️"
-check_emoji = "✅"
-x_emoji = "❌"
-o_emoji = "⭕"
 
 DH = DataHandler()
 Scraper = Scraper()
@@ -23,19 +17,23 @@ class GameHandler:
   def __init__(self):
     genres_data = DH.basic_select("*", "genre")
     self.genres = genres_data
-    self.genre_react_emojis = {
-      "main": "\N{Trophy}",
-      "classics": "\N{Classical Building}",
-      "fantasy": "\N{Crystal Ball}",
-      "horror": "\N{Ghost}",
-      "litfic": "\N{Fire}",
-      "mystery": "\N{Bust in Silhouette}",
-      "non-fic": "\N{Rocket}",
-      "retellings": "\N{Fairy}",
-      "romance": "\N{Anatomical Heart}",
-      "sci-fi": "\N{Alien Monster}",
-      "smut": "\N{Peach}"
-    }
+    self.genre_react_emojis = {}
+    for genre in genres_data:
+      self.genre_react_emojis[genre["name"]] = genre["emoji"]
+
+  ## Funsies
+  def getRandomHelloGif(self):
+    gifs = DH.basic_select("*", "hello_gif")
+    return random.choice(gifs)
+
+  def addHello(self, member):
+    DH.basic_update("user", f"nb_hellos = nb_hellos + 1", f"name = '{member.name}'")
+    return
+  
+  def addThanks(self, member):
+    DH.basic_update("user", f"nb_thanks = nb_thanks + 1", f"name = '{member.name}'")
+    return
+    
 
   ## Board action
   def saveBingo(self, member, genrename):
@@ -105,19 +103,30 @@ class GameHandler:
   def getMemberBadges(self, username):
     user = DH.get_user(username)
     badges = DH.get_user_badges(user)
-    active_bingo_badges = []
-    active_special_badges = []
+    badge_res = {}
     active_planktonn_badges = []
     for badge in badges:
       if badge.is_active:
         if "bingo" in badge.name or "fullcard" in badge.name:
-          active_bingo_badges.append(badge)
+          year = badge.year
+          if year not in badge_res:
+            badge_res[year] = {
+              "bingo_badges" : [],
+              "special_badges" : []
+            }
+          badge_res[year]["bingo_badges"].append(badge)
         else:
           if "planktonn" in badge.name:
             active_planktonn_badges.append(badge)
           else:
-            active_special_badges.append(badge)
-    return (active_bingo_badges, active_special_badges, active_planktonn_badges)
+            year = badge.year
+            if year not in badge_res:
+              badge_res[year] = {
+                "bingo_badges" : [],
+                "special_badges" : []
+              }
+            badge_res[year]["special_badges"].append(badge)
+    return (badge_res, active_planktonn_badges)
 
   def getMemberBooks(self, discord_user):
     user = DH.get_user(discord_user.name)
@@ -126,6 +135,19 @@ class GameHandler:
 
   def getAllActiveBadges(self):
     return DH.get_active_badges()
+
+  def getSuggestions(self, genrename=""):
+    res = {}
+    where_clause = "genre.name != 'main' order by genre.id, prompt.spot"
+    if genrename != "":
+      where_clause = f"genre.name = '{genrename}' order by prompt.spot"
+    prompt_data = DH.where_select("prompt.description as description, prompt.related_lists as lists, genre.name as genre, genre.emoji as genre_emoji", "prompt join genre on genre.id = prompt.genre_id", where_clause)
+    for item in prompt_data:
+      if item["genre"] not in res:
+        res[item["genre"]] = []
+      if item["lists"] != None and item["lists"] != "":
+        res[item["genre"]].append(item)
+    return res
 
 
   ## Badges

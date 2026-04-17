@@ -41,7 +41,6 @@ async def get_book_info(book_uuid):
         return(title, author, year)
 
 async def save_book(title, author, year, uuid):
-  # print(f"saving {title}")
   where_clause = f"author = '{author}' AND title = '{title}'"
   book_data = DH.where_select("*", "book", where_clause)
   if len(book_data)==0:

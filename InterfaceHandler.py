@@ -11,6 +11,8 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 next_emoji = "▶️"
 prev_emoji = "◀️"
+thumbs_up_emoji = "👍"
+thumbs_down_emoji = "👎"
 action_timeout = 60*2
 reaction_timeout = 60*1
 
@@ -29,7 +31,7 @@ def remakeBadgeList(list_items):
         new_discord_name += item.discord_name
         item_index = list_items.index(item)
         list_indexes.remove(item_index)
-      new_badge = Badge(0, type_bingo, new_discord_name, 1, "bingo/fullcard in " + list_items[i].description)
+      new_badge = Badge(0, type_bingo, new_discord_name, 1, "bingo/fullboard in " + list_items[i].description)
       grouped_list_items.append(new_badge)
     elif "testing" in list_items[i].name:
       type_bingo = list_items[i].name[0:-5]
@@ -122,7 +124,6 @@ async def askWhichPrompt(ctx, genrename):
     await ctx.send(file=discord.File(filename))
   return nb_total_prompts
 
-
 class InterfaceHandler:
   def __init__(self, bot):
     self.next_emoji = "▶️"
@@ -209,36 +210,94 @@ class InterfaceHandler:
       await message.remove_reaction(self.next_emoji, ctx.author)
       await message.remove_reaction(self.prev_emoji, ctx.author)
 
+  async def printSuggestionList(self, ctx, prompts):
+    timeout = time.time() + action_timeout
+    genres = list(prompts.keys())
+    genre_page = genres[0]
+    nb_genres = len(genres)
+    genre_index = 0
+    message = None
+    while time.time() < timeout:
+      prompt_list = prompts[genre_page]
+      message_content = f"Here are the pb lists and quest related to the __{genre_page}__ board :\n\n"
+      if len(prompt_list) == 0:
+        message_content += f"  There aren't any lists or quests related to the __{genre_page}__ board... That I know of...""
+      else:
+        for prompt in prompt_list:
+          message_content += f"- **{prompt['description']}** : {prompt['lists']}\n"
+      if message == None:
+        message = await ctx.send(message_content)
+      else:
+        await message.edit(content=message_content)
+      await message.add_reaction(prev_emoji)
+      await message.add_reaction(next_emoji)
+      reaction = await self.waitForReaction(ctx, message.id)
+      emoji_reaction = str(reaction)
+      if emoji_reaction == self.prev_emoji:
+        genre_index -= 1
+      if emoji_reaction == self.next_emoji:
+        genre_index += 1
+      genre_index = genre_index%nb_genres
+      genre_page = genres[genre_index]
+      await message.remove_reaction(self.next_emoji, ctx.author)
+      await message.remove_reaction(self.prev_emoji, ctx.author)
+
   async def showUserBadges(self, ctx, member):
-    (bingo_badges, special_badges, planktonn_badges) = GH.getMemberBadges(member.name)
+    (res_badges, planktonn_badges) = GH.getMemberBadges(member.name)
     member_name = await getDisplayName(ctx, member)
-    message_content = f"Here are the bingo board badges won by **{member_name}** :\n"
-    if len(bingo_badges) != 0 :
-      message_content += "#"
-    for badge in bingo_badges:
-      message_content += f" {badge.discord_name} "
-    message_content += f"\n\nHere are their super special squirrel badges :\n"
-    if len(special_badges) != 0 :
-      message_content += "#"
-    for badge in special_badges:
-      message_content += f" {badge.discord_name} "
-    message_content += f"\n\nAnd here are their PB List badges (designed by the wonderful Plankton!) :\n"
-    if len(planktonn_badges) != 0 :
-      message_content += "#"
-    for badge in planktonn_badges:
-      message_content += f" {badge.discord_name} "
-    message_content += f"\n\nFor info specific to bingo cards, use\n   **!cardinfo @username**.\nFor info on books read, use\n   **!books @username**.\nFor explanations on what each badge represents, use\n   **!badges**"
-    await ctx.send(message_content)
+    years = list(res_badges.keys())
+    year_page = years[0]
+    year_index = 0
+    nb_years = len(years)
+    timeout = time.time() + reaction_timeout
+    message = None
+    while time.time() < timeout:
+      bingo_badges = res_badges[year_page]["bingo_badges"]
+      special_badges = res_badges[year_page]["special_badges"]
+      message_content = f"Here are the bingo board badges won by **{member_name}** in the year __{year_page}__ :\n"
+      if len(bingo_badges) != 0 :
+        message_content += "#"
+      for badge in bingo_badges:
+        message_content += f" {badge.discord_name} "
+      message_content += f"\n\nHere are their super special squirrel badges :\n"
+      if len(special_badges) != 0 :
+        message_content += "#"
+      for badge in special_badges:
+        message_content += f" {badge.discord_name} "
+      message_content += f"\n\nAnd here are their PB List badges (designed by the wonderful Plankton!) :\n"
+      if len(planktonn_badges) != 0 :
+        message_content += "#"
+      for badge in planktonn_badges:
+        message_content += f" {badge.discord_name} "
+      message_content += f"\n\nFor info specific to bingo boards, use\n   **!boardinfo @username**.\nFor info on books read, use\n   **!books @username**.\nFor explanations on what each badge represents, use\n   **!badges**"
+      if message == None:
+        message = await ctx.send(message_content)
+      else:
+        await message.edit(content=message_content)
+      if nb_years == 1:
+        return
+      await message.add_reaction(prev_emoji)
+      await message.add_reaction(next_emoji)
+      reaction = await self.waitForReaction(ctx, message.id)
+      emoji_reaction = str(reaction)
+      if emoji_reaction == self.prev_emoji:
+        year_index -= 1
+      if emoji_reaction == self.next_emoji:
+        year_index += 1
+      year_index = year_index%nb_years
+      year_page = years[year_index]
+      await message.remove_reaction(self.next_emoji, ctx.author)
+      await message.remove_reaction(self.prev_emoji, ctx.author)
 
   async def showUserBoardInfo(self, ctx, member, genrename):
     member_name = await getDisplayName(ctx, member)
-    await ctx.send(f"Here is the card info for **{member_name}** for the {genrename} board :\n")
+    await ctx.send(f"Here is the **{genrename}** board info for **{member_name}** :\n")
     lines = GH.getCardInfo(member.name, genrename)
     for i in range(len(lines)):
       filename = f"./images/boards/stamped/{genrename}/{i+1}/{genrename}_{i+1}_{lines[i]}.png"
       await ctx.send(file=discord.File(filename))
 
-  async def determineGenre(self, ctx, action="", member=None):
+  async def determineGenre(self, ctx, action="", member=None, delete_message=False):
     if action == "show_board":
       timeout = time.time() + action_timeout
     else:
@@ -251,6 +310,8 @@ class InterfaceHandler:
         if action == "show_board":
           await self.showUserBoardInfo(ctx, member, genre)
         else:
+          if delete_message:
+            await message.delete()
           return genre
 
   async def bingoMessage(self, ctx, badge, cancel=False):
@@ -327,3 +388,23 @@ class InterfaceHandler:
           await ctx.send(f"Congrats {member_name} ! You've won the {badge.discord_name} badge !")
       await self.printItemList(ctx, "book", member)
 
+  async def respondToThankYou(self, channel, member):
+    GH.addThanks(member)
+    member_name = await getDisplayName(channel, member)
+    await channel.send(f"You're welcome **{member_name}** !")
+    
+  async def welcomeNewUser(self, ctx, member):
+    channel = None
+    if str(ctx.guild) == "My beautiful harem":
+      channel = ctx.guild.get_channel(1494638890152235019)
+      role = discord.utils.get(channel.guild.roles, name="test")
+    elif str(ctx.guild) == "PBPBot":
+      channel = ctx.guild.get_channel(1494668701000143039)
+      role = discord.utils.get(channel.guild.roles, name="test")
+    elif str(ctx.guild) == "Book Bingo with the Gaggle":
+      channel = ctx.guild.get_channel()
+      role = discord.utils.get(channel.guild.roles, name="gosling")
+    if channel != None:
+      member_name = getDisplayName(channel, member)
+      await member.add_role(role)
+      await channel.send(f"Welcome {member_name} !")
