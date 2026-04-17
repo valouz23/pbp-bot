@@ -144,7 +144,7 @@ async def suggest(ctx, genre_str=commands.parameter(default="", description="You
       else:
         message = f"Here are the pb lists and quests related to the __{genre}__ board :\n\n"
         for prompt in prompt_list:
-          message += f"- **{prompt['description']}** : {prompt['lists']}\n"
+          message += f"- **{prompt['description']}** : <{prompt['lists']}>\n"
         await ctx.send(message)
     else:
       await IH.printSuggestionList(ctx, lists_res)
