@@ -210,6 +210,38 @@ class InterfaceHandler:
       await message.remove_reaction(self.next_emoji, ctx.author)
       await message.remove_reaction(self.prev_emoji, ctx.author)
 
+  async def printSuggestionList(self, ctx, prompts):
+    timeout = time.time() + action_timeout
+    genres = list(prompts.keys())
+    genre_page = genres[0]
+    nb_genres = len(genres)
+    genre_index = 0
+    message = None
+    while time.time() < timeout:
+      prompt_list = prompts[genre_page]
+      message_content = f"Here are the pb lists and quest related to the __{genre_page}__ board :\n\n"
+      if len(prompt_list) == 0:
+        message_content += f"  There aren't any lists or quests related to the __{genre_page}__ board... That I know of...""
+      else:
+        for prompt in prompt_list:
+          message_content += f"- **{prompt['description']}** : {prompt['lists']}\n"
+      if message == None:
+        message = await ctx.send(message_content)
+      else:
+        await message.edit(content=message_content)
+      await message.add_reaction(prev_emoji)
+      await message.add_reaction(next_emoji)
+      reaction = await self.waitForReaction(ctx, message.id)
+      emoji_reaction = str(reaction)
+      if emoji_reaction == self.prev_emoji:
+        genre_index -= 1
+      if emoji_reaction == self.next_emoji:
+        genre_index += 1
+      genre_index = genre_index%nb_genres
+      genre_page = genres[genre_index]
+      await message.remove_reaction(self.next_emoji, ctx.author)
+      await message.remove_reaction(self.prev_emoji, ctx.author)
+
   async def showUserBadges(self, ctx, member):
     (res_badges, planktonn_badges) = GH.getMemberBadges(member.name)
     member_name = await getDisplayName(ctx, member)
@@ -362,8 +394,17 @@ class InterfaceHandler:
     await channel.send(f"You're welcome **{member_name}** !")
     
   async def welcomeNewUser(self, ctx, member):
-    member_name = getDisplayName(channel, member)
-    channel = ctx.guild.get_channel(1494638890152235019)
-    role = discord.utils.get(channel.guild.roles, name="gosling")
-    await member.add_role(role)
-    await channel.send(f"Welcome {member_name} !")
+    channel = None
+    if str(ctx.guild) == "My beautiful harem":
+      channel = ctx.guild.get_channel(1494638890152235019)
+      role = discord.utils.get(channel.guild.roles, name="test")
+    elif str(ctx.guild) == "PBPBot":
+      channel = ctx.guild.get_channel(1494668701000143039)
+      role = discord.utils.get(channel.guild.roles, name="test")
+    elif str(ctx.guild) == "Book Bingo with the Gaggle":
+      channel = ctx.guild.get_channel()
+      role = discord.utils.get(channel.guild.roles, name="gosling")
+    if channel != None:
+      member_name = getDisplayName(channel, member)
+      await member.add_role(role)
+      await channel.send(f"Welcome {member_name} !")

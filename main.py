@@ -128,6 +128,30 @@ async def books(ctx, user: discord.Member=commands.parameter(default=None, descr
     user = ctx.author
   await IH.printItemList(ctx, "book", user)
 
+@bot.command(help="Get reading suggestions based on the boards", aliases=["s"])
+async def suggest(ctx, genre_str=commands.parameter(default="", description="You can specify the genre in which you got bingo")):
+  if channelIsNotOkay(ctx):
+    return
+  try:
+    genre = getGenreFromChannel(ctx)
+    if genre == "" and genre_str != "":
+      genre = validateGenre(genre_str)
+    lists_res = GH.getSuggestions(genre)
+    if genre != "":
+      prompt_list = lists_res[genre]
+      if len(prompt_list) == 0:
+        await ctx.send(f"  There aren't any lists or quests related to the __{genre}__ board... That I know of...")
+      else:
+        message = f"Here are the pb lists and quests related to the __{genre}__ board :\n\n"
+        for prompt in prompt_list:
+          message += f"- **{prompt['description']}** : {prompt['lists']}\n"
+        await ctx.send(message)
+    else:
+      await IH.printSuggestionList(ctx, lists_res)
+  except Exception as e:
+    print(e)
+    message = await IH.getErrorMessage(ctx)
+    await ctx.send(message)
 
 ## Board actions
 @bot.command(help="Declare you've made a bingo")

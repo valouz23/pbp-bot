@@ -136,6 +136,19 @@ class GameHandler:
   def getAllActiveBadges(self):
     return DH.get_active_badges()
 
+  def getSuggestions(self, genrename=""):
+    res = {}
+    where_clause = "genre.name != 'main' order by genre.id, prompt.spot"
+    if genrename != "":
+      where_clause = f"genre.name = '{genrename}' order by prompt.spot"
+    prompt_data = DH.where_select("prompt.description as description, prompt.related_lists as lists, genre.name as genre, genre.emoji as genre_emoji", "prompt join genre on genre.id = prompt.genre_id", where_clause)
+    for item in prompt_data:
+      if item["genre"] not in res:
+        res[item["genre"]] = []
+      if item["lists"] != None and item["lists"] != "":
+        res[item["genre"]].append(item)
+    return res
+
 
   ## Badges
   def giveParticipationBadge(self, username):
