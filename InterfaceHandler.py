@@ -221,7 +221,7 @@ class InterfaceHandler:
       prompt_list = prompts[genre_page]
       message_content = f"Here are the pb lists and quest related to the __{genre_page}__ board :\n\n"
       if len(prompt_list) == 0:
-        message_content += f"  There aren't any lists or quests related to the __{genre_page}__ board... That I know of...""
+        message_content += f"  There aren't any lists or quests related to the __{genre_page}__ board... That I know of..."
       else:
         for prompt in prompt_list:
           message_content += f"- **{prompt['description']}** : {prompt['lists']}\n"
