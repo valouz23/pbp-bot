@@ -94,7 +94,7 @@ class DataHandler:
       self.basic_insert("user", "(name, pb_name, pb_id, dm_consent)", f"('{name}', '{pb_name}', '{pb_id}', 0)")
       users = self.where_select("*", "user", f"name = '{name}'")
     user_data = users[0]
-    user = User(user_data["id"], user_data["name"], user_data["pb_name"], user_data["pb_id"], user_data["dm_consent"], user_data['nb_hellos'])
+    user = User(user_data["id"], user_data["name"], user_data["pb_name"], user_data["pb_id"], user_data["dm_consent"], user_data['nb_hellos'], user_data['nb_thanks'])
     return user
   
   def get_user_from_id(self, user_id):
@@ -102,7 +102,7 @@ class DataHandler:
     if len(users) == 0:
       return User(0,",",0,0,0)
     user_data = users[0]
-    user = User(user_data["id"], user_data["name"], user_data["pb_name"], user_data["pb_id"], user_data["dm_consent"], user_data['nb_hellos'])
+    user = User(user_data["id"], user_data["name"], user_data["pb_name"], user_data["pb_id"], user_data["dm_consent"], user_data['nb_hellos'], user_data['nb_thanks'])
     return user
 
   def get_user_prompts(self, user):
