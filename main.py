@@ -72,11 +72,12 @@ async def on_ready():
 
 @bot.event
 async def on_message(message):
-  if "bot-chat" in str(message.channel) or "Bot Conversing" in str(message.channel):
+  if ("bot-chat" in str(message.channel) or "Bot Conversing" in str(message.channel)) and 'bingobot' not in str(message.author).lower():
     mes = message.content.lower()
     if (('thank' in mes) or ('thx' in mes)) and 'bot' in mes:
       await IH.respondToThankYou(message.channel, message.author)
     if ('hello' in mes) or ('hi' in mes) or ('hey' in mes):
+      print(mes)
       gif = GH.getRandomHelloGif()
       GH.addHello(message.author)
       await message.channel.send(gif['url'])
