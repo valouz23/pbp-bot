@@ -83,9 +83,9 @@ async def on_message(message):
   await bot.process_commands(message)
 
 
-@bot.event
-async def on_member_join(ctx, member):
-  await IH.welcomeNewUser(ctx, member)
+# @bot.event
+# async def on_member_join(ctx, member):
+#   await IH.welcomeNewUser(ctx, member)
 
 @bot.command(help="Only for goosie ;)")
 async def goosie(ctx, user: discord.Member=None):
