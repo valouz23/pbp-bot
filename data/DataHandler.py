@@ -131,16 +131,16 @@ class DataHandler:
     return books
 
   def get_user_badges(self, user):
-    where_clause = f"user_id = '{user.id}' order by badge_id"
-    user_badges_data = self.where_select("*", "user_badges", where_clause)
+    where_clause = f"user_id = '{user.id}' order by badge.year desc, badge_id"
+    user_badges_data = self.where_select("user_badges.badge_id as badge_id", "user_badges join badge on badge.id = user_badges.badge_id", where_clause)
     badges = []
     for item in user_badges_data:
-      genre_id = item["badge_id"]
-      where_clause = f"id = '{genre_id}'"
+      badge_id = item["badge_id"]
+      where_clause = f"id = '{badge_id}'"
       badge_data = self.where_select("*", "badge", where_clause)
       if len(badge_data) != 0:
         badge_data = badge_data[0]
-        badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"])
+        badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"], badge_data["year"])
         badges.append(badge)
     return(badges)
 
@@ -186,14 +186,14 @@ class DataHandler:
       self.basic_insert("badge", "(name, discord_name)", f"('{name}', '')")
       badges = self.where_select("*", "badge", f"name = '{name}'")
     badge_data = badges[0]
-    badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"])
+    badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"], badge_data['year'])
     return badge
 
   def get_active_badges(self):
     badges_data = self.where_select("*", "badge", "is_active = 1")
     badges = []
     for badge_data in badges_data:
-      badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"])
+      badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"], badge_data['year'])
       badges.append(badge)
     return(badges)
 

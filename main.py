@@ -1,6 +1,5 @@
 import discord
 import os
-import time
 from discord.ext import commands
 from GameHandler import GameHandler
 from InterfaceHandler import InterfaceHandler
@@ -63,7 +62,7 @@ def getGenreFromChannel(ctx):
 def channelIsNotOkay(ctx):
   channel_name = str(ctx.channel)
   for item in approved_channel_names:
-    if channel_name in item:
+    if item in channel_name:
       return False
   return(True)
 
@@ -73,13 +72,20 @@ async def on_ready():
 
 @bot.event
 async def on_message(message):
-  mes = message.content.lower()
-  if (('thank' in mes) or ('thx' in mes)) and 'bot' in mes:
-    await IH.respondToThankYou(message.channel, message.author)
-  if ('hello' in mes) or ('hi' in mes) or ('hey' in mes):
-    gif = GH.getRandomHelloGif()
-    GH.addHello(message.author)
-    await message.channel.send(gif['url'])
+  if "bot-chat" in str(message.channel):
+    mes = message.content.lower()
+    if (('thank' in mes) or ('thx' in mes)) and 'bot' in mes:
+      await IH.respondToThankYou(message.channel, message.author)
+    if ('hello' in mes) or ('hi' in mes) or ('hey' in mes):
+      gif = GH.getRandomHelloGif()
+      GH.addHello(message.author)
+      await message.channel.send(gif['url'])
+  await bot.process_commands(message)
+
+
+@bot.event
+async def on_member_join(ctx, member):
+  await IH.welcomeNewUser(ctx, member)
 
 @bot.command(help="Only for goosie ;)")
 async def goosie(ctx, user: discord.Member=None):

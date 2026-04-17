@@ -211,25 +211,51 @@ class InterfaceHandler:
       await message.remove_reaction(self.prev_emoji, ctx.author)
 
   async def showUserBadges(self, ctx, member):
-    (bingo_badges, special_badges, planktonn_badges) = GH.getMemberBadges(member.name)
+    (res_badges, planktonn_badges) = GH.getMemberBadges(member.name)
     member_name = await getDisplayName(ctx, member)
-    message_content = f"Here are the bingo board badges won by **{member_name}** :\n"
-    if len(bingo_badges) != 0 :
-      message_content += "#"
-    for badge in bingo_badges:
-      message_content += f" {badge.discord_name} "
-    message_content += f"\n\nHere are their super special squirrel badges :\n"
-    if len(special_badges) != 0 :
-      message_content += "#"
-    for badge in special_badges:
-      message_content += f" {badge.discord_name} "
-    message_content += f"\n\nAnd here are their PB List badges (designed by the wonderful Plankton!) :\n"
-    if len(planktonn_badges) != 0 :
-      message_content += "#"
-    for badge in planktonn_badges:
-      message_content += f" {badge.discord_name} "
-    message_content += f"\n\nFor info specific to bingo boards, use\n   **!boardinfo @username**.\nFor info on books read, use\n   **!books @username**.\nFor explanations on what each badge represents, use\n   **!badges**"
-    await ctx.send(message_content)
+    years = list(res_badges.keys())
+    year_page = years[0]
+    year_index = 0
+    nb_years = len(years)
+    timeout = time.time() + reaction_timeout
+    message = None
+    while time.time() < timeout:
+      bingo_badges = res_badges[year_page]["bingo_badges"]
+      special_badges = res_badges[year_page]["special_badges"]
+      message_content = f"Here are the bingo board badges won by **{member_name}** in the year __{year_page}__ :\n"
+      if len(bingo_badges) != 0 :
+        message_content += "#"
+      for badge in bingo_badges:
+        message_content += f" {badge.discord_name} "
+      message_content += f"\n\nHere are their super special squirrel badges :\n"
+      if len(special_badges) != 0 :
+        message_content += "#"
+      for badge in special_badges:
+        message_content += f" {badge.discord_name} "
+      message_content += f"\n\nAnd here are their PB List badges (designed by the wonderful Plankton!) :\n"
+      if len(planktonn_badges) != 0 :
+        message_content += "#"
+      for badge in planktonn_badges:
+        message_content += f" {badge.discord_name} "
+      message_content += f"\n\nFor info specific to bingo boards, use\n   **!boardinfo @username**.\nFor info on books read, use\n   **!books @username**.\nFor explanations on what each badge represents, use\n   **!badges**"
+      if message == None:
+        message = await ctx.send(message_content)
+      else:
+        await message.edit(content=message_content)
+      if nb_years == 1:
+        return
+      await message.add_reaction(prev_emoji)
+      await message.add_reaction(next_emoji)
+      reaction = await self.waitForReaction(ctx, message.id)
+      emoji_reaction = str(reaction)
+      if emoji_reaction == self.prev_emoji:
+        year_index -= 1
+      if emoji_reaction == self.next_emoji:
+        year_index += 1
+      year_index = year_index%nb_years
+      year_page = years[year_index]
+      await message.remove_reaction(self.next_emoji, ctx.author)
+      await message.remove_reaction(self.prev_emoji, ctx.author)
 
   async def showUserBoardInfo(self, ctx, member, genrename):
     member_name = await getDisplayName(ctx, member)
@@ -334,3 +360,10 @@ class InterfaceHandler:
     GH.addThanks(member)
     member_name = await getDisplayName(channel, member)
     await channel.send(f"You're welcome **{member_name}** !")
+    
+  async def welcomeNewUser(self, ctx, member):
+    member_name = getDisplayName(channel, member)
+    channel = ctx.guild.get_channel(1494638890152235019)
+    role = discord.utils.get(channel.guild.roles, name="gosling")
+    await member.add_role(role)
+    await channel.send(f"Welcome {member_name} !")

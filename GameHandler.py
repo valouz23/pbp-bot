@@ -103,19 +103,30 @@ class GameHandler:
   def getMemberBadges(self, username):
     user = DH.get_user(username)
     badges = DH.get_user_badges(user)
-    active_bingo_badges = []
-    active_special_badges = []
+    badge_res = {}
     active_planktonn_badges = []
     for badge in badges:
       if badge.is_active:
         if "bingo" in badge.name or "fullcard" in badge.name:
-          active_bingo_badges.append(badge)
+          year = badge.year
+          if year not in badge_res:
+            badge_res[year] = {
+              "bingo_badges" : [],
+              "special_badges" : []
+            }
+          badge_res[year]["bingo_badges"].append(badge)
         else:
           if "planktonn" in badge.name:
             active_planktonn_badges.append(badge)
           else:
-            active_special_badges.append(badge)
-    return (active_bingo_badges, active_special_badges, active_planktonn_badges)
+            year = badge.year
+            if year not in badge_res:
+              badge_res[year] = {
+                "bingo_badges" : [],
+                "special_badges" : []
+              }
+            badge_res[year]["special_badges"].append(badge)
+    return (badge_res, active_planktonn_badges)
 
   def getMemberBooks(self, discord_user):
     user = DH.get_user(discord_user.name)
