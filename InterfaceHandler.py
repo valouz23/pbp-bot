@@ -224,7 +224,7 @@ class InterfaceHandler:
         message_content += f"  There aren't any lists or quests related to the __{genre_page}__ board... That I know of..."
       else:
         for prompt in prompt_list:
-          message_content += f"- **{prompt['description']}** : {prompt['lists']}\n"
+          message_content += f"- **{prompt['description']}** : <{prompt['lists']}>\n"
       if message == None:
         message = await ctx.send(message_content)
       else:
