@@ -13,6 +13,17 @@ def hasPrompt(user, prompt):
   return(len(user_prompts)>0)
 
 
+def check_nb_special(nb):
+  point = str(nb)
+  if "69" in point:
+    return True
+  if "42" in point:
+    return True
+  if point[-1] == "6":
+    return True
+  return False
+
+
 class GameHandler:
   def __init__(self):
     genres_data = DH.basic_select("*", "genre")
@@ -183,7 +194,7 @@ class GameHandler:
     user = DH.get_user(username)
     DH.basic_update("user", "dm_consent = 1", f"id = {user.id}")
   
-  async def checkBooksReadBadge(self, ctx, username, nb_read):
+  def checkBooksReadBadge(self, username, nb_read):
     if nb_read < 5:
       return
     user = DH.get_user(username)    
@@ -218,9 +229,10 @@ class GameHandler:
         DH.take_badge_from_user(user, current_badge)
       has_new_badge = DH.give_badge_to_user(user, new_badge)
       if has_new_badge:
-        await ctx.send(f"Congratulations **{username}**! You've won the {new_badge.discord_name} badge for reading over {number_threshold} books !")
+        return f"Congratulations **{username}**! You've won the {new_badge.discord_name} badge for reading over {number_threshold} books !"
+    return ""
 
-  async def checkEveryGenreBadge(self, ctx, username):
+  def checkEveryGenreBadge(self, username):
     user = DH.get_user(username)
     badge = DH.get_badge("read_every_genre")
     where_clause = f"user_id = '{user.id}' AND badge_id = '{badge.id}'"
@@ -240,7 +252,8 @@ class GameHandler:
 
     if len(genre_ids_from_prompts) > 9:
       DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
-      await ctx.send(f"Congratulations **{username}** ! You've won the {badge.discord_name} badge for ticking a box in at least 10 genre board !")    
+      return f"Congratulations **{username}** ! You've won the {badge.discord_name} badge for ticking a box in at least 10 genre board !"
+    return ""
 
   async def checkCardFull(self, ctx, username, genrename):
     is_full = True
@@ -296,40 +309,32 @@ class GameHandler:
         DH.basic_delete("user_badges", where_clause_user_badge)
         await ctx.send(f"Okay **{username}**, your {badge.discord_name} badge has been removed :). If you still have a bingo, you need to use the *!bingo* command to reclaim it.")
 
-  async def checkListBadges(self, username):
+  ## Temporary
+  def givePointsBadge(self):
+    badge = DH.get_badge("read_special_points")
+    users = DH.basic_select("*", "user")
+    for user in users:
+      points = DH.where_select("*", "points", f"user_id = {user["id"]}")
+      for point in points:
+        if check_nb_special(point["nb_point"]):
+          user = DH.get_user(user['name'])
+          DH.give_badge_to_user(user, badge)
+          break
+ 
+  async def checkCurrentReadsBadge(self, username, pb_name=''):
     user = DH.get_user(username)
-    pb_id = await Scraper.get_user_pb_id(user.pb_name)
-    DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
-    user_books = await Scraper.get_finished_of_user(pb_id)
-    lists = DH.basic_select("*", "pb_list")
-    new_badges = []
-    for list_item in lists:
-      badge_gold = DH.get_badge(list_item["badge_name"] + "_gold")
-      badge_silver = DH.get_badge(list_item["badge_name"] + "_silver")
-      badge_bronze = DH.get_badge(list_item["badge_name"] + "_bronze")
-      list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item['id']}'")
-      book_count = 0
-      for book in user_books:
-        book_item = {"book_uuid": book["book_uuid"] }
-        if book_item in list_books:
-          book_count += 1
-      badge = ""
-      if book_count > 14:
-        badge = badge_gold
-      elif book_count > 9:
-        badge = badge_silver
-      elif book_count > 4:
-        badge = badge_bronze
-      if badge != "":
-        owned_badges = DH.where_select('*', "user_badges", f"user_id = '{user.id}' and badge_id in ({badge_gold.id}, {badge_silver.id}, {badge_bronze.id})")
-        for owned_badge in owned_badges:
-          if owned_badge['badge_id'] != badge.id:
-            DH.basic_delete("user_badges", f"id = '{owned_badge['id']}'")
-        new_badge = DH.give_badge_to_user(user, badge)
-        if new_badge:
-          new_badges.append(badge)
-    return(new_badges)
-
+    if user.pb_name == "" and pb_name == "":
+      return
+    else:
+      if pb_name != "":
+        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")   
+      else :
+        pb_name = user.pb_name
+      reads = await Scraper.get_user_current_reads(user.pb_name)
+      if len(reads) > 3:
+        badge = DH.get_badge("read_more_3_same_time")
+        DH.give_badge_to_user(user, badge)
+      return
 
   ## Scraper involved
   async def updatePbListsContent(self):
@@ -396,6 +401,37 @@ class GameHandler:
       date = datetime.now()
       DH.basic_insert('points', "(user_id, nb_point, created_at)", f"('{user.id}', '{nb_points}', '{date}')")
       return
-    
-    
-    
+
+  async def checkListBadges(self, username):
+    user = DH.get_user(username)
+    pb_id = await Scraper.get_user_pb_id(user.pb_name)
+    DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
+    user_books = await Scraper.get_finished_of_user(pb_id)
+    lists = DH.basic_select("*", "pb_list")
+    new_badges = []
+    for list_item in lists:
+      badge_gold = DH.get_badge(list_item["badge_name"] + "_gold")
+      badge_silver = DH.get_badge(list_item["badge_name"] + "_silver")
+      badge_bronze = DH.get_badge(list_item["badge_name"] + "_bronze")
+      list_books = DH.where_select("book_uuid", "pb_list_books", f"list_id = '{list_item['id']}'")
+      book_count = 0
+      for book in user_books:
+        book_item = {"book_uuid": book["book_uuid"] }
+        if book_item in list_books:
+          book_count += 1
+      badge = ""
+      if book_count > 14:
+        badge = badge_gold
+      elif book_count > 9:
+        badge = badge_silver
+      elif book_count > 4:
+        badge = badge_bronze
+      if badge != "":
+        owned_badges = DH.where_select('*', "user_badges", f"user_id = '{user.id}' and badge_id in ({badge_gold.id}, {badge_silver.id}, {badge_bronze.id})")
+        for owned_badge in owned_badges:
+          if owned_badge['badge_id'] != badge.id:
+            DH.basic_delete("user_badges", f"id = '{owned_badge['id']}'")
+        new_badge = DH.give_badge_to_user(user, badge)
+        if new_badge:
+          new_badges.append(badge)
+    return(new_badges)

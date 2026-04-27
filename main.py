@@ -76,13 +76,11 @@ async def on_message(message):
     mes = message.content.lower()
     if (('thank' in mes) or ('thx' in mes)) and 'bot' in mes:
       await IH.respondToThankYou(message.channel, message.author)
-    if ('hello' in mes) or ('hi' in mes) or ('hey' in mes):
-      print(mes)
+    if 'hello' in mes:
       gif = GH.getRandomHelloGif()
       GH.addHello(message.author)
       await message.channel.send(gif['url'])
   await bot.process_commands(message)
-
 
 # @bot.event
 # async def on_member_join(ctx, member):
@@ -268,6 +266,7 @@ async def zadmin(ctx):
       await ctx.send("You're not an admin")
       return
     await ctx.send('okay hold on')
+    GH.givePointsBadge()
     await GH.updatePbListsContent()
     await ctx.send("Done")
   except Exception as e:

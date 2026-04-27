@@ -88,6 +88,11 @@ class Scraper:
     content = res.json()
     return(content['points'])
 
+  async def get_user_current_reads(self, pb_name):
+    res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_name}")
+    content = res.json()
+    return(content['currently_reading'])
+
   async def get_finished_of_user(self, user_id):
     books = []
     books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status=finished&page=1&sort_by=title&asc=true")
