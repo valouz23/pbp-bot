@@ -356,12 +356,16 @@ class InterfaceHandler:
               prompt_description = GH.cancelPrompt(member.name, genrename, prompt_nb)
               if prompt_description != "":
                 await ctx.send(f"Okay **{member_name}**, I have successfully cancelled box n°{prompt_nb} *__{prompt_description}__*")
-                await GH.checkEveryGenreBadge(ctx, member.name)
+                every_genre_res = GH.checkEveryGenreBadge(member.name)
+                if every_genre_res != "":
+                  await ctx.send(every_genre_res)
             else:
               prompt_description = GH.validatePrompt(member.name, genrename, prompt_nb)
               if prompt_description != "":
                 await ctx.send(f"Congrats to **{member_name}** on validating box n°{prompt_nb} *__{prompt_description}__* !")
-                await GH.checkEveryGenreBadge(ctx, member.name)
+                every_genre_res = GH.checkEveryGenreBadge(member.name)
+                if every_genre_res != "":
+                  await ctx.send(every_genre_res)
           await GH.checkCardFull(ctx, member.name, genrename)
           await self.checkParticipation(ctx)
         except ValueError as v:
@@ -379,9 +383,11 @@ class InterfaceHandler:
       await ctx.send(f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact <@667758079403753505> for help.")
     else:
       list_res = await GH.checkListBadges(member.name)
-      print(import_res)
-      await GH.checkBooksReadBadge(ctx, member.name, len(import_res))
-      GH.giveParticipationBadge(member.name)
+      check_read_res = GH.checkBooksReadBadge(member.name, len(import_res))
+      if check_read_res != "":
+        await ctx.send(check_read_res)
+      await self.checkParticipation(ctx)
+      await GH.checkCurrentReadsBadge(member.name, pb_name)
       await GH.saveUserPoints(member.name, pb_name)
       if len(list_res) != 0:
         for badge in list_res:
