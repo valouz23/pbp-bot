@@ -387,7 +387,7 @@ class InterfaceHandler:
       if check_read_res != "":
         await ctx.send(check_read_res)
       await self.checkParticipation(ctx)
-      await GH.checkCurrentReadsBadge(member.name, pb_name)
+      # await GH.checkCurrentReadsBadge(member.name, pb_name)
       await GH.saveUserPoints(member.name, pb_name)
       if len(list_res) != 0:
         for badge in list_res:
