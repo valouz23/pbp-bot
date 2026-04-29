@@ -314,7 +314,7 @@ class GameHandler:
     badge = DH.get_badge("read_special_points")
     users = DH.basic_select("*", "user")
     for user in users:
-      points = DH.where_select("*", "points", f"user_id = {user["id"]}")
+      points = DH.where_select("*", "points", f"user_id = {user['id']}")
       for point in points:
         if check_nb_special(point["nb_point"]):
           user = DH.get_user(user['name'])
