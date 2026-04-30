@@ -43,6 +43,16 @@ def remakeBadgeList(list_items):
         list_indexes.remove(item_index)
       new_badge = Badge(0, "testing", new_discord_name, 1, "Helped test/design the bot");
       grouped_list_items.append(new_badge)
+    elif "participation" in list_items[i].name:
+      type_bingo = list_items[i].name[0:-5]
+      every_type_item = [x for x in list_items if "participation" in x.name]
+      new_discord_name = ''
+      for item in every_type_item:
+        new_discord_name += item.discord_name
+        item_index = list_items.index(item)
+        list_indexes.remove(item_index)
+      new_badge = Badge(0, "participation", new_discord_name, 1, "Participated in the first/second/third quarter of 2026");
+      grouped_list_items.append(new_badge)
     elif "_read" in list_items[i].name:
       every_type_item = [x for x in list_items if "_read" in x.name]
       new_discord_name = ''
@@ -241,6 +251,30 @@ class InterfaceHandler:
       genre_page = genres[genre_index]
       await message.remove_reaction(self.next_emoji, ctx.author)
       await message.remove_reaction(self.prev_emoji, ctx.author)
+
+  async def printHallOfFame(self, ctx, fame_hall):
+    genres = list(fame_hall.keys())
+    for item in genres:
+      full = fame_hall[item][0]
+      full_badge = fame_hall[item][1]
+      bingo = fame_hall[item][2]
+      bingo_badge = fame_hall[item][3]
+      message = f"{full_badge.discord_name} People who's {item} board is full :\n"
+      for user in full:
+        members = await ctx.guild.query_members(query=user['name'])
+        if len(members) > 0:
+          member = members[0]
+          display_name = await getDisplayName(ctx, member)
+          message += f"- {display_name}\n"
+      message += f"{bingo_badge.discord_name} People who have a bingo on the {item} board :\n"
+      for user in bingo:
+        members = await ctx.guild.query_members(query=user['name'])
+        if len(members) > 0:
+          member = members[0]
+          display_name = await getDisplayName(ctx, member)
+          message += f"- {display_name}\n"
+      await ctx.send(message)
+      message = ""
 
   async def showUserBadges(self, ctx, member):
     (res_badges, planktonn_badges) = GH.getMemberBadges(member.name)

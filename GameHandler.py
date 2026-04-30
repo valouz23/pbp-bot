@@ -160,7 +160,22 @@ class GameHandler:
         res[item["genre"]].append(item)
     return res
 
-
+  def getHallOfFameGenre(self, genrename):
+    full_badge = DH.get_badge("fullcard_" + genrename)
+    bingo_badge = DH.get_badge('bingo_' + genrename)
+    full_users = DH.where_select(f"user.name as name", "user join user_badges on user_badges.user_id = user.id", f"user_badges.badge_id = {full_badge.id}")
+    bingo_users = DH.where_select(f"user.name as name", "user join user_badges on user_badges.user_id = user.id", f"user_badges.badge_id = {bingo_badge.id}")
+    return (full_users, full_badge, bingo_users, bingo_badge)
+  
+  def getHallOfFame(self, genrename):
+    if genrename != "":
+      return {genrename : self.getHallOfFameGenre(genrename)}
+    else:
+      res = {}
+      for genre in self.genres:
+        res[genre['name']] = self.getHallOfFameGenre(genre['name'])
+      return res
+  
   ## Badges
   def giveParticipationBadge(self, username):
     user = DH.get_user(username)
