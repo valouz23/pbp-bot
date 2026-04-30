@@ -36,6 +36,7 @@ approved_channel_names = [
   "Horror",
   "Fantasy",
   "Smut",
+  "Covers",
   "bot-chat"
 ]
 
