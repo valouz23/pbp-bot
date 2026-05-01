@@ -403,19 +403,19 @@ class GameHandler:
       filename = await Scraper.get_pdf_of_books(pb_id, books)
       return filename
     
-  async def saveUserPoints(self, username, pb_name=''):
-    user = DH.get_user(username)
-    if user.pb_name == "" and pb_name == "":
-      return
-    else:
-      if pb_name != "":
-        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")   
-      else :
-        pb_name = user.pb_name
-      nb_points = await Scraper.get_user_points(pb_name)
-      date = datetime.now()
-      DH.basic_insert('points', "(user_id, nb_point, created_at)", f"('{user.id}', '{nb_points}', '{date}')")
-      return
+  # async def saveUserPoints(self, username, pb_name=''):
+  #   user = DH.get_user(username)
+  #   if user.pb_name == "" and pb_name == "":
+  #     return
+  #   else:
+  #     if pb_name != "":
+  #       DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")   
+  #     else :
+  #       pb_name = user.pb_name
+  #     nb_points = await Scraper.get_user_points(pb_name)
+  #     date = datetime.now()
+  #     DH.basic_insert('points', "(user_id, nb_point, created_at)", f"('{user.id}', '{nb_points}', '{date}')")
+  #     return
 
   async def checkListBadges(self, username):
     user = DH.get_user(username)

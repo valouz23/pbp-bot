@@ -267,7 +267,7 @@ async def library(ctx, pb_name=commands.parameter(default="", description="If yo
     else:
       await ctx.send("Here is your pdf with the current state of your pb library !!")
       await ctx.send(file=discord.File(filename))
-      await GH.saveUserPoints(ctx.author.name, pb_name)
+      await GH.checkCurrentReadsBadge(ctx.author.name, pb_name)
   except Exception as e:
     print(e)
     message = await IH.getErrorMessage(ctx)
@@ -282,7 +282,6 @@ async def zadmin(ctx):
       await ctx.send("You're not an admin")
       return
     await ctx.send('okay hold on')
-    GH.givePointsBadge()
     await GH.updatePbListsContent()
     await ctx.send("Done")
   except Exception as e:
