@@ -190,7 +190,7 @@ class DataHandler:
     return badge
 
   def get_active_badges(self):
-    badges_data = self.where_select("*", "badge", "is_active = 1 order by displpay_order")
+    badges_data = self.where_select("*", "badge", "is_active = 1 order by display_order")
     badges = []
     for badge_data in badges_data:
       badge = Badge(badge_data["id"], badge_data["name"], badge_data["discord_name"], badge_data["is_active"], badge_data["description"], badge_data['year'])
