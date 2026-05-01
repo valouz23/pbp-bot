@@ -36,6 +36,7 @@ approved_channel_names = [
   "Horror",
   "Fantasy",
   "Smut",
+  "Covers",
   "bot-chat"
 ]
 
@@ -151,6 +152,21 @@ async def suggest(ctx, genre_str=commands.parameter(default="", description="You
     print(e)
     message = await IH.getErrorMessage(ctx)
     await ctx.send(message)
+
+# @bot.command(help="Get the users that got bingo and fullcard", aliases=['hof', 'h'])
+# async def halloffame(ctx, genre_str=commands.parameter(default="", description="You can specify the genre")):
+#   if channelIsNotOkay(ctx):
+#     return
+#   try:
+#     genre = getGenreFromChannel(ctx)
+#     if genre == "" and genre_str != "":
+#       genre = validateGenre(genre_str)
+#     fame_res = GH.getHallOfFame(genre)
+#     await IH.printHallOfFame(ctx, fame_res)
+#   except Exception as e:
+#     print(e)
+#     message = await IH.getErrorMessage(ctx)
+#     await ctx.send(message)
 
 ## Board actions
 @bot.command(help="Declare you've made a bingo")
