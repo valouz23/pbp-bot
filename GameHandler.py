@@ -244,7 +244,7 @@ class GameHandler:
         DH.take_badge_from_user(user, current_badge)
       has_new_badge = DH.give_badge_to_user(user, new_badge)
       if has_new_badge:
-        return f"Congratulations **{username}**! You've won the {new_badge.discord_name} badge for reading over {number_threshold} books !"
+        return(new_badge, number_threshold)
     return ""
 
   def checkEveryGenreBadge(self, username):

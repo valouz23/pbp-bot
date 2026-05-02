@@ -419,7 +419,9 @@ class InterfaceHandler:
       list_res = await GH.checkListBadges(member.name)
       check_read_res = GH.checkBooksReadBadge(member.name, len(import_res))
       if check_read_res != "":
-        await ctx.send(check_read_res)
+        read_badge = check_read_res[0]
+        nb_threshold = check_read_res[1]
+        await ctx.send(f"Congratulations **{member_name}**! You've won the {read_badge.discord_name} badge for reading over {nb_threshold} books !")
       await self.checkParticipation(ctx)
       await GH.checkCurrentReadsBadge(member.name, pb_name)
       if len(list_res) != 0:
