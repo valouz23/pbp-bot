@@ -57,7 +57,7 @@ class GameHandler:
       DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
       return badge
     else:
-      return ""
+      return
   
   def cancelBingo(self, member, genrename):
     user = DH.get_user(member.name)
@@ -68,7 +68,7 @@ class GameHandler:
       DH.basic_delete("user_badges", where_clause)
       return badge
     else:
-      return ""
+      return
 
   def validatePrompt(self, username, genrename, prompt_spot):
     user = DH.get_user(username)
@@ -78,7 +78,7 @@ class GameHandler:
     if len(prompts) == 0:
       DH.basic_insert("user_prompts", "(user_id, prompt_id)", f"('{user.id}', '{prompt.id}')")
       return prompt.description
-    return ""
+    return
 
   def cancelPrompt(self, username, genrename, prompt_spot):
     user = DH.get_user(username)
@@ -89,7 +89,7 @@ class GameHandler:
     if len(prompts) > 0:
       DH.basic_delete("user_prompts", where_clause)
       return prompt.description
-    return ""
+    return
 
 
   ## Infos
@@ -193,7 +193,7 @@ class GameHandler:
     if success:
       return badge
     else:
-      return ""
+      return
 
   def boughtGoosieCoffee(self, username):
     user = DH.get_user(username)
@@ -268,7 +268,7 @@ class GameHandler:
     if len(genre_ids_from_prompts) > 9:
       DH.basic_insert("user_badges", "(user_id, badge_id)", f"({user.id}, {badge.id})")
       return f"Congratulations **{username}** ! You've won the {badge.discord_name} badge for ticking a box in at least 10 genre board !"
-    return ""
+    return
 
   async def checkCardFull(self, ctx, username, genrename):
     is_full = True
@@ -377,8 +377,8 @@ class GameHandler:
       else:
         pb_name = user.pb_name
         books = await Scraper.get_books_of_user_and_save_them(pb_name)
-      if books == []:
-        return ""
+      if len(books) == 0:
+        return
       already_stored_data = DH.get_user_books(user)
       for book in already_stored_data:
         if book not in books:

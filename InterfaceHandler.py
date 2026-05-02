@@ -370,7 +370,7 @@ class InterfaceHandler:
   async def checkParticipation(self, ctx):
     member = ctx.author
     new_badge = GH.giveParticipationBadge(member.name)
-    if new_badge != "":
+    if new_badge != None:
       member_name = await getDisplayName(ctx, member)
       await ctx.send(f"Congratulations **{member_name}**! You've won this quarter's participation badge {new_badge.discord_name} !")
 
@@ -388,17 +388,17 @@ class InterfaceHandler:
           if prompt_nb > 0 and prompt_nb <= nb_total_prompts:
             if cancel:
               prompt_description = GH.cancelPrompt(member.name, genrename, prompt_nb)
-              if prompt_description != "":
+              if prompt_description != None:
                 await ctx.send(f"Okay **{member_name}**, I have successfully cancelled box n°{prompt_nb} *__{prompt_description}__*")
                 every_genre_res = GH.checkEveryGenreBadge(member.name)
-                if every_genre_res != "":
+                if every_genre_res != None:
                   await ctx.send(every_genre_res)
             else:
               prompt_description = GH.validatePrompt(member.name, genrename, prompt_nb)
-              if prompt_description != "":
+              if prompt_description != None:
                 await ctx.send(f"Congrats to **{member_name}** on validating box n°{prompt_nb} *__{prompt_description}__* !")
                 every_genre_res = GH.checkEveryGenreBadge(member.name)
-                if every_genre_res != "":
+                if every_genre_res != None:
                   await ctx.send(every_genre_res)
           await GH.checkCardFull(ctx, member.name, genrename)
           await self.checkParticipation(ctx)
@@ -413,7 +413,7 @@ class InterfaceHandler:
     import_res = await GH.importBooks(member.name, pb_name)
     if import_res == "invalid":
       await ctx.send(f"Sorry **{member_name}**, I need a valid pb username. You need to specify it after the command like\n**!pbimport my_pb_username**\n Make sure you take cap letters into account. Once you've done it, you don't have to say it again and can use the command alone :)")
-    elif import_res == "":
+    elif import_res == None:
       await ctx.send(f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact <@667758079403753505> for help.")
     else:
       list_res = await GH.checkListBadges(member.name)
