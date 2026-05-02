@@ -245,7 +245,7 @@ class GameHandler:
       has_new_badge = DH.give_badge_to_user(user, new_badge)
       if has_new_badge:
         return(new_badge, number_threshold)
-    return ""
+    return
 
   def checkEveryGenreBadge(self, username):
     user = DH.get_user(username)
@@ -298,6 +298,8 @@ class GameHandler:
             message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉!... What to do now ?"
           case "classics":
             message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! Ah classics... Will I stand the test of time as well as them ? *'Should I ?'*, might be the more relevant question..."
+          case "covers":
+            message = f"Congrats **{ctx.author.mention}** on ticking everything on the {badge.discord_name} {genrename} board 🎉! I think you've covered everything !"
           case "fantasy":
             message = f"Congrats **{ctx.author.mention}** 🎉! Is this the real life, is this just your {badge.discord_name} {genrename} board being complete ?"
           case "horror":
@@ -370,6 +372,7 @@ class GameHandler:
     else:
       if pb_name != "":
         books = await Scraper.get_books_of_user_and_save_them(pb_name)
+
         DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")        
       else:
         pb_name = user.pb_name
