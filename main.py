@@ -181,7 +181,7 @@ async def bingo(ctx, genre_str=commands.parameter(default="", description="You c
       genre = await IH.determineGenre(ctx, delete_message=False)
     if genre != "":
       badge = GH.saveBingo(ctx.author, genre)
-      if badge != "":
+      if badge != None:
         await IH.bingoMessage(ctx, badge, False)
         await IH.checkParticipation(ctx)
   except Exception as e:
@@ -201,7 +201,7 @@ async def cancelbingo(ctx, genre_str=commands.parameter(default="", description=
       genre = await IH.determineGenre(ctx, delete_message=False)
     if genre != "":
       badge = GH.cancelBingo(ctx.author, genre)
-      if badge != "":
+      if badge != None:
         await IH.bingoMessage(ctx, badge, True)
   except Exception as e:
     print(e)
