@@ -32,6 +32,7 @@ approved_channel_names = [
   "LitFic",
   "Retellings",
   "NonFic",
+  "Non Fiction",
   "SciFi",
   "Horror",
   "Fantasy",
@@ -44,11 +45,11 @@ def validateGenre(genre_str):
   genre_str = genre_str.lower()
   if genre_str == "":
     return ""
-  if genre_str == "sci-fi" or genre_str == "scifi" or genre_str == "sciencefiction":
+  if genre_str == "sci-fi" or genre_str == "scifi" or genre_str == "sciencefiction" or genre_str == "science fiction":
     return "sci-fi"
-  if genre_str == "lit-fic" or genre_str == "litfic" or genre_str == "literaryfiction":
+  if genre_str == "lit-fic" or genre_str == "litfic" or genre_str == "literaryfiction" or genre_str == "literary fiction":
     return "litfic"
-  if genre_str == "non-fic" or genre_str == "nonfic" or genre_str == "nonfiction":
+  if genre_str == "non-fic" or genre_str == "nonfic" or genre_str == "nonfiction" or genre_str == "non fiction":
     return "non-fic"
   for item in genre_names:
     if (genre_str in item) or (item in genre_str):
