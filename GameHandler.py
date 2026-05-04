@@ -26,7 +26,7 @@ def check_nb_special(nb):
 
 class GameHandler:
   def __init__(self):
-    genres_data = DH.basic_select("*", "genre")
+    genres_data = DH.where_select("*", "genre", "1=1 order by display_order")
     self.genres = genres_data
     self.genre_react_emojis = {}
     for genre in genres_data:
