@@ -367,6 +367,10 @@ class InterfaceHandler:
           message = f"Congrats to **{member_name}** on your {badge.discord_name} {genrename} bingo 🎉"
       await ctx.send(message)
   
+  async def alreadyDid(self, ctx):
+    member_name = getDisplayName(ctx, ctx.author)
+    await ctx.send(f"You already did that {member_name} ;)")
+  
   async def checkParticipation(self, ctx):
     member = ctx.author
     new_badge = GH.giveParticipationBadge(member.name)
