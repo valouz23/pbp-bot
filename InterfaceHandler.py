@@ -368,7 +368,7 @@ class InterfaceHandler:
       await ctx.send(message)
   
   async def alreadyDid(self, ctx):
-    member_name = getDisplayName(ctx, ctx.author)
+    member_name = await getDisplayName(ctx, ctx.author)
     await ctx.send(f"You already did that {member_name} ;)")
   
   async def checkParticipation(self, ctx):
