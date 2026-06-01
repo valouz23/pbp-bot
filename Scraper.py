@@ -9,6 +9,8 @@ from data.DataHandler import DataHandler
 from data.models.book import Book
 import aiohttp
 
+import xlwt
+
 DH = DataHandler()
 
 def split_review(text, max_chars=1000):
@@ -191,3 +193,71 @@ class Scraper:
         books_json = books_data.json()["books"]
         books += books_json
     return books
+
+
+
+  async def get_csv_of_books(self, user_id, books):
+    filename = f"csv/library_{user_id}.csv"
+    plop = xlwt.Workbook(encoding="utf-8")
+    sheet = plop.add_sheet("sheet 1")
+    columns = ["Title", "Author", "Status", "Add Date", "Read Date", "Total Page Count", "Format Read", "Overall Rating", "Plot Rating", "Character Rating", "Quality Rating", "Entertainment rating", "Review", "Shelves", "Owned"]
+    for i in range(len(columns)):
+      sheet.write(0, i, columns[i])
+
+    for i in range(len(books)):
+      book = books[i]
+      title = book['title']
+      author = book['author_name']
+      if book['review'] != None:
+        rating = book['review']["overall_rating"]
+        review = book['review']['review']
+        plot_rating = book['review']["plot_rating"]
+        character_rating = book['review']["character_rating"]
+        quality_rating = book['review']["quality_rating"]
+        entertainment_rating = book['review']["entertainment_rating"]
+      else:
+        rating = ''
+        review = ''
+        plot_rating = ''
+        character_rating = ''
+        quality_rating = ''
+        entertainment_rating = ''
+
+      nb_read = len(book['reading_instances'])
+      date_read = ''
+      read_format = ''
+      total_page_count = ''
+      if nb_read > 0:
+        for read_instance in book['reading_instances']:
+          if read_instance['finished_reading_at_date'] != None:
+            date_read += str(read_instance['finished_reading_at_date']) + ", "
+          if read_instance['total_page_count'] != None:
+            total_page_count += str(read_instance['total_page_count']) + ', '
+          if read_instance['format'] != None:
+            read_format += str(read_instance['format']) + ", "
+      date_added = book['date_added']
+
+      status = book['status']
+      owned = book['owned']
+      shelves = ", ".join(shelf["name"] for shelf in book["shelves"])
+      owned = book['owned']
+      
+      sheet.write(i+1, 0, title)
+      sheet.write(i+1, 1, author)
+      sheet.write(i+1, 2, status)
+      sheet.write(i+1, 3, date_added)
+      sheet.write(i+1, 4, date_read)
+      sheet.write(i+1, 5, total_page_count)
+      sheet.write(i+1, 6, read_format)
+      sheet.write(i+1, 7, rating)
+      sheet.write(i+1, 8, plot_rating)
+      sheet.write(i+1, 9, character_rating)
+      sheet.write(i+1, 10, quality_rating)
+      sheet.write(i+1, 11, entertainment_rating)
+      sheet.write(i+1, 12, review)
+      sheet.write(i+1, 13, shelves)
+      sheet.write(i+1, 14, owned)
+
+    plop.save(filename)
+
+    return filename

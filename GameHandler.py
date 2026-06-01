@@ -389,7 +389,7 @@ class GameHandler:
           DH.user_read_book(user.id, book.id)
     return(books)
 
-  async def getLibrary(self, username, pb_name=''):
+  async def getLibrary(self, username, pb_name='', file_type='csv'):
     user = DH.get_user(username)
     pb_id = user.pb_id
     if user.pb_name == "" and pb_name == "" and pb_id == "":
@@ -403,7 +403,10 @@ class GameHandler:
           pb_id = await Scraper.get_user_pb_id(pb_name)
         DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
       books = await Scraper.get_shelves_of_user(pb_id)
-      filename = await Scraper.get_pdf_of_books(pb_id, books)
+      if file_type == 'pdf':
+        filename = await Scraper.get_pdf_of_books(pb_id, books)
+      elif file_type == 'csv':
+        filename = await Scraper.get_csv_of_books(pb_id, books)
       return filename
     
   # async def saveUserPoints(self, username, pb_name=''):

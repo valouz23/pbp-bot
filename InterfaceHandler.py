@@ -427,7 +427,6 @@ class InterfaceHandler:
         nb_threshold = check_read_res[1]
         await ctx.send(f"Congratulations **{member_name}**! You've won the {read_badge.discord_name} badge for reading over {nb_threshold} books !")
       await self.checkParticipation(ctx)
-      await GH.checkCurrentReadsBadge(member.name, pb_name)
       if len(list_res) != 0:
         for badge in list_res:
           await ctx.send(f"Congrats {member_name} ! You've won the {badge.discord_name} badge !")
