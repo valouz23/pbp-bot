@@ -1,0 +1,63 @@
+{
+  "id": 9080380,
+  "uuid": "1b39556f-ce03-4308-a883-141d1a2fe93a",
+  "book_id": 634784,
+  "status": "tbr",
+  "progress": 0,
+  "current_page": "None",
+  "current_minute": "None",
+  "total_minutes": "None",
+  "title": "Elle a tellement changé (La Rose Ecarlate, #13)",
+  "author_name": "Patricia Lyfoung",
+  "author_uuid": "db183c88-1768-4e3a-b3bb-8afed93c957a",
+  "scheduled_for_year": "None",
+  "scheduled_for_month": "None",
+  "priority": "None",
+  "image_url": "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1507793326i/36396635.jpg",
+  "book_uuid": "06396279-6e79-4b93-b05f-7ea0c0f0c552",
+  "total_page_count": "None",
+  "has_ever_finished": "True",
+  "date_added": "09/24/25",
+  "dates_read": "None",
+  "dates_read_copy": "+ Add read dates",
+  "edition_id": "None",
+  "muted": "False",
+  "owned": "True",
+  "current_reading_instance": "None",
+  "has_reading_updates": "False",
+  "review": "None",
+  "shelves": [
+    {
+      "id": 120884,
+      "uuid": "a36f6a3e-0dce-4a89-84fe-8d6d4c24154e",
+      "name": "zz_BD",
+      "description": "",
+      "user_id": 9938,
+      "user_name": "Valouz",
+      "private": "False",
+      "book_details": "None"
+    }
+  ],
+  "reading_instances": [
+    {
+      "id": 4325085,
+      "started_reading_at": "None",
+      "finished_reading_at": "None",
+      "finished": "True",
+      "challenge_year": "None",
+      "current": "False",
+      "total_page_count": "None",
+      "total_minutes": "None",
+      "format": "print",
+      "tracking_mode": "pages",
+      "started_reading_at_date": "None",
+      "finished_reading_at_date": "None",
+      "book": "None",
+      "user_book_id": 9080380,
+      "author_name": "None",
+      "current_user_book": "None",
+      "review": "None",
+      "has_reading_updates": "False"
+    }
+  ]
+}
