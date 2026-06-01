@@ -405,8 +405,8 @@ class GameHandler:
       books = await Scraper.get_shelves_of_user(pb_id)
       if file_type == 'pdf':
         filename = await Scraper.get_pdf_of_books(pb_id, books)
-      elif file_type == 'csv':
-        filename = await Scraper.get_csv_of_books(pb_id, books)
+      # elif file_type == 'csv':
+      #   filename = await Scraper.get_csv_of_books(pb_id, books)
       return filename
     
   # async def saveUserPoints(self, username, pb_name=''):
