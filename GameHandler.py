@@ -353,6 +353,23 @@ class GameHandler:
         DH.give_badge_to_user(user, badge)
       return
 
+  def checkReadTitleMoreFive(self):
+    user_ids = DH.where_select('id', 'user', "pb_name != ''")
+    for item in user_ids:
+      user_id = item['id']
+      user_books = DH.where_select('book.id as id, book.title as title', 'book join user_books on book.id = user_books.book_id', f" user_books.user_id = {user_id}")
+      for book in user_books:
+        title = book["title"]
+        title_without_parenthesis = title.split('(')
+        title_words = title_without_parenthesis[0].split(' ')
+        if '' in title_words:
+          title_words.remove('')
+        if len(title_words) > 5:
+          user = DH.get_user_from_id(user_id)
+          badge = DH.get_badge("read_more_5_word_title")
+          DH.give_badge_to_user(user, badge)
+          break
+      
   ## Scraper involved
   async def updatePbListsContent(self):
     lists = DH.basic_select("*", "pb_list")
