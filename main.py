@@ -287,7 +287,6 @@ async def zadmin(ctx):
       return
     await ctx.send('okay hold on')
     await GH.updatePbListsContent()
-    GH.checkReadTitleMoreFive()
     await ctx.send("Done")
   except Exception as e:
     print(e)
