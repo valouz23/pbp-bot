@@ -43,11 +43,11 @@ async def get_book_info(book_uuid):
         return(title, author, year)
 
 async def save_book(title, author, year, uuid):
-  where_clause = f"author = '{author}' AND title = '{title}'"
+  where_clause = f"uuid = '{uuid}'"
   book_data = DH.where_select("*", "book", where_clause)
   if len(book_data)==0:
     DH.basic_insert("book", "(title, author, published_year, uuid)", f"('{title}','{author}', '{year}', '{uuid}')")
-    where_clause = f"author = '{author}' AND title = '{title}'"
+    where_clause = f"uuid = '{uuid}'"
     book_data = DH.where_select("*", "book", where_clause)
   book_data = book_data[0]
   book = Book(book_data["id"], book_data["title"], book_data["author"], book_data["published_year"], uuid)
