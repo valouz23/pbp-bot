@@ -71,7 +71,10 @@ class Scraper:
           for item in read_instances:
             uuid = item["book"]["uuid"]
             book_info = await get_book_info(uuid)
-            book = await save_book(book_info[0], book_info[1], book_info[2], uuid)
+            if book_info == None:
+              book = await save_book('title_placeholder', 'author_placeholder', '0000', uuid)
+            else:
+              book = await save_book(book_info[0], book_info[1], book_info[2], uuid)
             books.append(book)
           res = []
           for item in books:
