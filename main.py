@@ -260,17 +260,34 @@ async def pbimport(ctx, pbname=commands.parameter(default="", description="If yo
     message = await IH.getErrorMessage(ctx)
     await ctx.send(message)
 
-@bot.command(help="Get a pdf with my pb library", aliases=["l"])
-async def library(ctx, file_type=commands.parameter(default="pdf", description="type of file you're looking for, csv or pdf"), pb_name=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")):
+@bot.command(help="Get a pdf with my pb library", aliases=["l", "lib"])
+async def library(ctx, pb_name=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")):
   if channelIsNotOkay(ctx):
     return
   try:
     await ctx.send(f"Okay **{ctx.author.name}**, hold on, this will take some time.")
-    filename = await GH.getLibrary(ctx.author.name, pb_name, file_type)
+    filename = await GH.getLibrary(ctx.author.name, pb_name)
     if filename == "":
       await ctx.send(f"Sorry **{ctx.author.name}**, I need a valid pb username. Make sure you took cap letters into account.")
     else:
       await ctx.send("Here is your pdf with the current state of your pb library !!")
+      await ctx.send(file=discord.File(filename))
+  except Exception as e:
+    print(e)
+    message = await IH.getErrorMessage(ctx)
+    await ctx.send(message)
+
+@bot.command(help="Get my pb lists in a pdf format", aliases=["lis"])
+async def lists(ctx, pb_name=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")):
+  if channelIsNotOkay(ctx):
+    return
+  try:
+    await ctx.send(f"Okay **{ctx.author.name}**, hold on, this will take some time.")
+    filename = await GH.getMyLists(ctx.author.name, pb_name)
+    if filename == "":
+      await ctx.send(f"Sorry **{ctx.author.name}**, I need a valid pb username. Make sure you took cap letters into account.")
+    else:
+      await ctx.send("Here is your pdf with the current pb lists !!")
       await ctx.send(file=discord.File(filename))
   except Exception as e:
     print(e)
