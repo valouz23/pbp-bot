@@ -180,6 +180,7 @@ class Scraper:
     styles = getSampleStyleSheet()
     small_style = ParagraphStyle(
       "Small",
+      fontName="HaniySenty",
       parent=styles["Normal"],
       fontSize=8,     # 👈 smaller font
       leading=10      # 👈 line spacing (important!)
@@ -196,7 +197,6 @@ class Scraper:
       ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
       ("GRID", (0, 0), (-1, -1), 1, colors.black),
       ("ALIGN", (1, 1), (-1, -1), "CENTER"),
-      ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
       ("VALIGN", (0, 0), (-1, -1), "TOP"),  # helps wrapped text look better
     ]))
     pdf.build([table])
@@ -247,18 +247,20 @@ class Scraper:
         c.drawString(50, y, line)
         if y < 50:
           c.showPage()
+          c.setFont("HaniySenty", 12)
           y = height - 50
         y -=20
       y -= 10
       books = await self.get_books_of_pb_list(pb_list["uuid"])
       for book in books:
-        print(book['title'])
         if y < 50:
           c.showPage()
+          c.setFont("HaniySenty", 12)
           y = height - 50
         c.drawString(80, y,f"{book['title']} by {book["author_name"]}")
         y-=20
       c.showPage()
+      c.setFont("HaniySenty", 12)
       y = height - 50
 
     c.save()
