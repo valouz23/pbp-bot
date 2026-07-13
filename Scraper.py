@@ -13,17 +13,18 @@ import aiohttp
 
 DH = DataHandler()
 
-def split_review(text, max_chars=1000):
+def split_review(text, max_chars=500):
   text = re.sub(r'<br\s*>', '<br/>', text)
   words = text.split()
   chunks = []
   current = []
 
   for word in words:
-      current.append(word)
-      if len(" ".join(current)) >= max_chars:
-          chunks.append(" ".join(current))
-          current = []
+    current.append(word)
+    if len(" ".join(current)) >= max_chars:
+      chunks.append(" ".join(current))
+      current = []
+          
 
   if current:
       chunks.append(" ".join(current))
@@ -149,15 +150,25 @@ class Scraper:
         if review_text:
           review_chunks = split_review(review_text)
 
-      shelves = ", ".join(shelf["name"] for shelf in book["shelves"])
+      shelves_chunks = split_review(", ".join(shelf["name"] for shelf in book["shelves"]))
 
       for i, chunk in enumerate(review_chunks):
         if i == 0:
-          row = base + [grade, chunk, shelves]
+          if i < len(shelves_chunks):
+            row = base + [grade, chunk, shelves_chunks[0]]
+          else:
+            row = base + [grade, chunk, ""]
         else:
-          row = ["", "", "", "", "", chunk, ""]
-
+          if i < len(shelves_chunks):
+            row = ["", "", "", "", "", chunk, shelves_chunks[i]]
+          else:
+            row = ["", "", "", "", "", chunk, ""]
         data.append(row)
+      if (len(review_chunks) < len(shelves_chunks)):
+        for i in range (len(review_chunks), len(shelves_chunks)):
+          row = ["", "", "", "", "", "", shelves_chunks[i]]
+          data.append(row)
+
     styles = getSampleStyleSheet()
     small_style = ParagraphStyle(
       "Small",
@@ -172,7 +183,7 @@ class Scraper:
       for cell in row:
         wrapped_row.append(Paragraph(str(cell), small_style))
       wrapped_data.append(wrapped_row)
-    table = Table(wrapped_data, colWidths=[80, 60, 60, 50, 35, 200, 50])
+    table = Table(wrapped_data, colWidths=[50, 50, 40, 40, 35, 200, 80])
     table.setStyle(TableStyle([
       ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
       ("GRID", (0, 0), (-1, -1), 1, colors.black),
