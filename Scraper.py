@@ -1,9 +1,13 @@
 import requests
 import re
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, letter
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.pdfgen import canvas
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 
 from data.DataHandler import DataHandler
 from data.models.book import Book
@@ -12,6 +16,10 @@ import aiohttp
 # import xlwt
 
 DH = DataHandler()
+
+pdfmetrics.registerFont(
+  TTFont("HaniySenty", "fonts/HanyiSentyPagodaRegular.ttf")
+)
 
 def split_review(text, max_chars=500):
   text = re.sub(r'<br\s*>', '<br/>', text)
@@ -197,16 +205,64 @@ class Scraper:
 
   async def get_books_of_pb_list(self, list_uuid):
     books = []
-    list_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/lists/{list_uuid}/books?page=1&sort_by=added_at&asc=false")
-    list_json = list_data.json()
-    books = list_json["books"]
-    page_count = list_json["total_pages"]
+    book_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/lists/{list_uuid}/books?page=1&sort_by=added_at&asc=false")
+    book_json = book_data.json()
+    books = book_json["books"]
+    page_count = book_json["total_pages"]
     if page_count > 1:
       for i in range(2, page_count + 1):
         books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/lists/{list_uuid}/books?page={i}&sort_by=added_at&asc=false")
         books_json = books_data.json()["books"]
         books += books_json
     return books
+
+  async def get_lists_of_user(self, pb_id):
+    lists = []
+    lists_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_id}/created_lists?page=1")
+    list_json = lists_data.json()
+    lists = list_json["lists"]
+    page_count = list_json["total_pages"]
+    if page_count > 1:
+      for i in range(2, page_count + 1):
+        lists_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_id}/created_lists?page={i}")
+        lists_json = lists_data.json()["lists"]
+        lists += lists_json
+    return lists
+  
+  async def get_pdf_of_lists_of_user(self, pb_id, lists):
+    filename = f"pdfs/lists_{pb_id}.pdf"
+    c = canvas.Canvas(filename, pagesize=letter)
+    c.setFont("HaniySenty", 12)
+    width, height = letter
+    y = height - 50
+    
+    for pb_list in lists:
+      c.drawString(50, y, f"List name : {pb_list["name"]}")
+      y -= 30
+      desc = pb_list["description"]
+      desc_lines = simpleSplit(desc, "Helvetica", 12, width - 100)
+      c.drawString(50, y,f"Description : ")
+      y -= 20
+      for line in desc_lines:
+        c.drawString(50, y, line)
+        if y < 50:
+          c.showPage()
+          y = height - 50
+        y -=20
+      y -= 10
+      books = await self.get_books_of_pb_list(pb_list["uuid"])
+      for book in books:
+        print(book['title'])
+        if y < 50:
+          c.showPage()
+          y = height - 50
+        c.drawString(80, y,f"{book['title']} by {book["author_name"]}")
+        y-=20
+      c.showPage()
+      y = height - 50
+
+    c.save()
+    return filename
 
 
 

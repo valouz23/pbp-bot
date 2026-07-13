@@ -382,6 +382,23 @@ class GameHandler:
           data = f"('{list_item['id']}','{book['uuid']}')"
           DH.basic_insert("pb_list_books", "(list_id, book_uuid)", data)
 
+  async def getMyLists(self, username, pb_name=''):
+    user = DH.get_user(username)
+    pb_id = user.pb_id
+    if user.pb_name == "" and pb_name == "" and pb_id == "":
+      message = ""
+      return message
+    else:
+      if pb_id == "":
+        if pb_name == "":
+          pb_id = await Scraper.get_user_pb_id(user.pb_name)
+        else:
+          pb_id = await Scraper.get_user_pb_id(pb_name)
+        DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
+      lists = await Scraper.get_lists_of_user(pb_id)
+      filename = await Scraper.get_pdf_of_lists_of_user(pb_id, lists)
+      return filename
+
   async def importBooks(self, username, pb_name=''):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":
@@ -406,7 +423,7 @@ class GameHandler:
           DH.user_read_book(user.id, book.id)
     return(books)
 
-  async def getLibrary(self, username, pb_name='', file_type='csv'):
+  async def getLibrary(self, username, pb_name='', file_type='pdf'):
     user = DH.get_user(username)
     pb_id = user.pb_id
     if user.pb_name == "" and pb_name == "" and pb_id == "":
