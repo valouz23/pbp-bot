@@ -277,6 +277,23 @@ async def library(ctx, pb_name=commands.parameter(default="", description="If yo
     message = await IH.getErrorMessage(ctx)
     await ctx.send(message)
 
+@bot.command(help="Get my pb posts in a pdf format", aliases=["pos", "po"])
+async def posts(ctx, pb_name=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")):
+  if channelIsNotOkay(ctx):
+    return
+  try:
+    await ctx.send(f"Okay **{ctx.author.name}**, hold on, this will take some time.")
+    filename = await GH.getMyPosts(ctx.author.name, pb_name)
+    if filename == "":
+      await ctx.send(f"Sorry **{ctx.author.name}**, I need a valid pb username. Make sure you took cap letters into account.")
+    else:
+      await ctx.send("Here is your pdf with the current pb posts !!")
+      await ctx.send(file=discord.File(filename))
+  except Exception as e:
+    print(e)
+    message = await IH.getErrorMessage(ctx)
+    await ctx.send(message)
+
 @bot.command(help="Get my pb lists in a pdf format", aliases=["lis"])
 async def lists(ctx, pb_name=commands.parameter(default="", description="If you're using it for the first time, you need to give your PB username after the command name. Make sure to include Caps and everything")):
   if channelIsNotOkay(ctx):
