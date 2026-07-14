@@ -122,7 +122,7 @@ class Scraper:
     return books
 
   async def get_shelves_of_user(self, user_id):
-    statuses = ["tbr", "current", "finished", "dnf", "paused", "interested"]
+    statuses = ["tbr", "current", "finished", "dnf", "paused", "interested", "none"]
     books = []
     for status in statuses:
       books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status={status}&page=1&sort_by=title&asc=true")
@@ -266,6 +266,51 @@ class Scraper:
     c.save()
     return filename
 
+
+  async def get_posts_of_user(self, pb_id):
+    posts = []
+    posts_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_id}/activity_feed?feed_type=posts&page=1")
+    post_json = posts_data.json()
+    posts = post_json["feed_items"]
+    page_count = post_json["total_pages"]
+    if page_count > 1:
+      for i in range(2, page_count + 1):
+        posts_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_id}/activity_feed?feed_type=posts&page={i}")
+        posts_json = posts_data.json()["feed_items"]
+        posts += posts_json
+        
+    filename = f"pdfs/posts_{pb_id}.pdf"
+    c = canvas.Canvas(filename, pagesize=letter)
+    c.setFont("HaniySenty", 12)
+    width, height = letter
+    y = height - 50
+    
+    for post in posts:
+      pb_post = post['resource']
+      c.drawString(50, y, f"Book : {pb_post["forum_name"]} by {pb_post['author_name']}")
+      y -= 20
+      c.drawString(50, y, f"Title of post : {pb_post["title"]}")
+      y -= 20
+      c.drawString(50, y, f"Read Percentage : {pb_post["reading_update_percent"]}")
+      y -= 30
+      text = pb_post["content"]
+      text_lines = simpleSplit(text, "Helvetica", 12, width - 100)
+      for line in text_lines:
+        c.drawString(80, y, line)
+        if y < 50:
+          c.showPage()
+          c.setFont("HaniySenty", 12)
+          y = height - 50
+        y -=20
+      y -= 20
+      if y < 100:
+        c.showPage()
+        c.setFont("HaniySenty", 12)
+        y = height - 50
+    c.save()
+
+    return filename
+    
 
 
   # async def get_csv_of_books(self, user_id, books):

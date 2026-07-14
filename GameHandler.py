@@ -398,6 +398,22 @@ class GameHandler:
       lists = await Scraper.get_lists_of_user(pb_id)
       filename = await Scraper.get_pdf_of_lists_of_user(pb_id, lists)
       return filename
+    
+  async def getMyPosts(self, username, pb_name=''):
+    user = DH.get_user(username)
+    pb_id = user.pb_id
+    if user.pb_name == "" and pb_name == "" and pb_id == "":
+      message = ""
+      return message
+    else:
+      if pb_id == "":
+        if pb_name == "":
+          pb_id = await Scraper.get_user_pb_id(user.pb_name)
+        else:
+          pb_id = await Scraper.get_user_pb_id(pb_name)
+        DH.basic_update("user", f"pb_id = '{pb_id}'", f"id = {user.id}")
+      filename = await Scraper.get_posts_of_user(pb_id)
+      return filename
 
   async def importBooks(self, username, pb_name=''):
     user = DH.get_user(username)
