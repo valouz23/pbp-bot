@@ -122,7 +122,7 @@ class Scraper:
     return books
 
   async def get_shelves_of_user(self, user_id):
-    statuses = ["tbr", "current", "finished", "dnf", "paused", "interested", "none"]
+    statuses = ["finished"]
     books = []
     for status in statuses:
       books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status={status}&page=1&sort_by=title&asc=true")
@@ -215,6 +215,19 @@ class Scraper:
         books_json = books_data.json()["books"]
         books += books_json
     return books
+  
+  async def get_books_of_pb_shelf(self, shelf_uuid):
+      books = []
+      book_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/shelves/{shelf_uuid}?page=1&sort_by=added_at&asc=false")
+      books_json = book_data.json()
+      books = books_json["user_books"]
+      page_count = books_json["total_pages"]
+      if page_count > 1:
+        for i in range(2, page_count + 1):
+          books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/shelves/{shelf_uuid}?page={i}&sort_by=added_at&asc=false")
+          books_json = books_data.json()
+          books += books_json["user_books"]
+      return books
 
   async def get_lists_of_user(self, pb_id):
     lists = []

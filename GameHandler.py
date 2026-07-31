@@ -382,6 +382,33 @@ class GameHandler:
           data = f"('{list_item['id']}','{book['uuid']}')"
           DH.basic_insert("pb_list_books", "(list_id, book_uuid)", data)
 
+  async def importValouzFaves(self):
+    shelf = await Scraper.get_books_of_pb_shelf("1682df64-b675-40c9-a6bd-e418202defb7")
+    known_books = DH.basic_select("uuid", "valouz_faves")
+    for book in shelf:
+      book_item = {"book_uuid": book["book_uuid"]}
+      if book_item not in known_books:
+        data = f"('{book['book_uuid']}')"
+        DH.basic_insert("valouz_faves", "(uuid)", data)
+
+  async def giveJulyBadge(self):
+    badge = DH.get_badge('read_from_valouz_faves')
+    users = DH.basic_select('*', 'user')
+    faves = DH.basic_select('*', "valouz_faves")
+    for user in users:
+      user_books = DH.where_select("uuid", "book join user_books on user_books.book_id = book.id", f"user_books.user_id = {user["id"]}")
+      has_book = False
+      for user_book in user_books:
+        for valouz_book in faves:
+          if user_book['uuid'] == valouz_book['uuid']:
+            object_user = DH.get_user(user['name'])
+            DH.give_badge_to_user(object_user, badge)
+            has_book = True
+            break
+        if has_book:
+          break
+        
+
   async def getMyLists(self, username, pb_name=''):
     user = DH.get_user(username)
     pb_id = user.pb_id
