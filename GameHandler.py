@@ -338,6 +338,7 @@ class GameHandler:
           DH.give_badge_to_user(user, badge)
           break
  
+    
   async def checkCurrentReadsBadge(self, username, pb_name=''):
     user = DH.get_user(username)
     if user.pb_name == "" and pb_name == "":
@@ -352,6 +353,23 @@ class GameHandler:
         badge = DH.get_badge("read_more_3_same_time")
         DH.give_badge_to_user(user, badge)
       return
+  
+  async def checkNbBooksRead(self, username, pb_name=''):
+    user = DH.get_user(username)
+    if user.pb_name == "" and pb_name == "":
+      return
+    else:
+      if pb_name != "":
+        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")   
+      else :
+        pb_name = user.pb_name
+      nb_reads = await Scraper.get_user_number_finished_reads(user.pb_name)
+      r = nb_reads%10;
+      if r == 0:
+        badge = DH.get_badge("read_dizaine_of_books")
+        DH.give_badge_to_user(user, badge)
+      return
+      
 
   def checkReadTitleMoreFive(self):
     user_ids = DH.where_select('id', 'user', "pb_name != ''")
@@ -382,7 +400,7 @@ class GameHandler:
           data = f"('{list_item['id']}','{book['uuid']}')"
           DH.basic_insert("pb_list_books", "(list_id, book_uuid)", data)
 
-  async def importValouzFaves(self):
+  async def importGoosieFaves(self):
     shelf = await Scraper.get_books_of_pb_shelf("1682df64-b675-40c9-a6bd-e418202defb7")
     known_books = DH.basic_select("uuid", "valouz_faves")
     for book in shelf:
@@ -392,9 +410,9 @@ class GameHandler:
         DH.basic_insert("valouz_faves", "(uuid)", data)
 
   async def giveJulyBadge(self):
-    badge = DH.get_badge('read_from_valouz_faves')
+    badge = DH.get_badge('read_from_goosie_faves')
     users = DH.basic_select('*', 'user')
-    faves = DH.basic_select('*', "valouz_faves")
+    faves = DH.basic_select('*', "goosie_faves")
     for user in users:
       user_books = DH.where_select("uuid", "book join user_books on user_books.book_id = book.id", f"user_books.user_id = {user["id"]}")
       has_book = False
@@ -407,7 +425,7 @@ class GameHandler:
             break
         if has_book:
           break
-        
+  
 
   async def getMyLists(self, username, pb_name=''):
     user = DH.get_user(username)
