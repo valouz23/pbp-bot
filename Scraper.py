@@ -107,6 +107,11 @@ class Scraper:
     content = res.json()
     return(content['currently_reading'])
 
+  async def get_user_number_finished_reads(self, pb_name):
+    books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status=finished&page=1&sort_by=title&asc=true")
+    books_json = books_data.json()
+    return(books_json["total_count"])
+
   async def get_finished_of_user(self, user_id):
     books = []
     books_data = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{user_id}/user_books?status=finished&page=1&sort_by=title&asc=true")
