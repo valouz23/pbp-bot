@@ -361,9 +361,11 @@ class GameHandler:
     else:
       if pb_name != "":
         DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")   
-      else :
-        pb_name = user.pb_name
-      nb_reads = await Scraper.get_user_number_finished_reads(user.pb_name)
+      if user.pb_id == "":
+        pb_id = await Scraper.get_user_pb_id(self, pb_name)
+      else:
+        pb_id = user.pb_id
+      nb_reads = await Scraper.get_user_number_finished_reads(pb_id)
       r = nb_reads%10;
       if r == 0:
         badge = DH.get_badge("read_dizaine_of_books")
