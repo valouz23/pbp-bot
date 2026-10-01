@@ -254,8 +254,8 @@ async def pbimport(ctx, pbname=commands.parameter(default="", description="If yo
   if channelIsNotOkay(ctx):
     return
   try:
+    await GH.checkNbBooksRead(ctx.author.name, pbname)
     await IH.handleImportingBookData(ctx, pbname)
-    await GH.checkNbBooksRead(ctx, ctx.author.name, pbname)
   except Exception as e:
     print(e)
     message = await IH.getErrorMessage(ctx)
