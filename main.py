@@ -254,7 +254,6 @@ async def pbimport(ctx, pbname=commands.parameter(default="", description="If yo
   if channelIsNotOkay(ctx):
     return
   try:
-    await GH.checkNbBooksRead(ctx.author.name, pbname)
     await IH.handleImportingBookData(ctx, pbname)
   except Exception as e:
     print(e)
@@ -322,7 +321,6 @@ async def zadmin(ctx):
       return
     await ctx.send('okay hold on')
     await GH.updatePbListsContent()
-    await GH.giveJulyBadge()
     await ctx.send("Done")
   except Exception as e:
     print(e)

@@ -420,6 +420,7 @@ class InterfaceHandler:
     elif import_res == None:
       await ctx.send(f"Sorry I did not find any books for {pb_name}. If there should be any, check you put in the right pb username. If you did and it still does not work, contact <@667758079403753505> for help.")
     else:
+      await GH.checkHeartBadges(member.name)
       list_res = await GH.checkListBadges(member.name)
       check_read_res = GH.checkBooksReadBadge(member.name, len(import_res))
       if check_read_res != None:

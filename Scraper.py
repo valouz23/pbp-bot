@@ -97,6 +97,11 @@ class Scraper:
     content = res.json()
     return(content['id'])
   
+  async def get_user_pb_badges(self, pb_name):
+      res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_name}/badges")
+      content = res.json()
+      return(content)
+  
   async def get_user_points(self, pb_name):
     res = requests.get(f"https://prod-pagebound-api.onrender.com/api/v1/users/{pb_name}")
     content = res.json()

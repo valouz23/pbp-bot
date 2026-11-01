@@ -372,6 +372,42 @@ class GameHandler:
         DH.give_badge_to_user(user, badge)
       return
       
+  async def checkHeartBadges(self, username, pb_name=''):
+    user = DH.get_user(username)
+    if user.pb_name == "" and pb_name == "":
+      return
+    else:
+      if pb_name != "":
+        DH.basic_update("user", f"pb_name = '{pb_name}'", f"id = {user.id}")
+      else:
+        pb_name = user.pb_name
+      badge = DH.get_badge("has_heart_pb_badge")
+      already_has_bagde = DH.where_select("*", "user_badges", f"user_id = {user.id} and badge_id = {badge.id}")
+      if len(already_has_bagde) > 0:
+        return
+      list_badges = await Scraper.get_user_pb_badges(pb_name)
+      okay_badge_ids = [
+        "50a7f96a-72c3-4846-a31c-47b7a2bf906c",
+        "ffa07c2f-3cc7-4745-9404-b69172475ea1",
+        "5783cfac-a3bb-493f-8701-cb33360c5f95"
+        "ec060abb-f4bf-4699-9522-df3356dc34ff",
+        "67eed122-fcfa-4cc8-96fb-84104f8a05cf",
+        "aa00fa1b-1e29-4615-ad2d-4622eaceb91f",
+        "6c17fc60-4a24-45a2-a45e-f32e1dee7793",
+        "1d6d61a4-d867-436b-b4fd-abf515b2fdc5",
+        "682adb60-5216-436d-9414-bb7d17e212fb",
+        "68fa3863-3dd8-40b3-807b-852faa9b8e6b",
+        "832a5c59-0c9c-412b-a48b-b5bc93f713c8",
+        "80c93f44-887b-43a2-a67b-8d73e2289611",
+        "e4577f7b-5446-4dd0-8b39-c0e60a84a680",
+        "b2af5e3d-e3a7-405f-8da8-73bf937d18aa",
+        "b7805168-f34a-4694-9a9e-c8bb6c23e557"
+      ]
+      for pb_badge in list_badges:
+        if pb_badge['quest_uuid'] in okay_badge_ids:
+          DH.give_badge_to_user(user, badge)
+          break
+      return
 
   def checkReadTitleMoreFive(self):
     user_ids = DH.where_select('id', 'user', "pb_name != ''")
