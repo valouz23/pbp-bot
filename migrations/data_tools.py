@@ -2,11 +2,12 @@ import pymysql.cursors
 from env import get_host
 from env import get_password
 from env import get_user
+from env import get_dbname
 
 host = get_host()
 user = get_user()
 password = get_password()
-db_name = "bingo"
+db_name = get_dbname()
 
 
 def create_connection():
